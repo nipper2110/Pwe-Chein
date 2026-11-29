@@ -1,23 +1,18 @@
 import { useTranslation } from 'react-i18next'
-
-export type MatchTab = 'events' | 'lineups' | 'stats'
-
-const TABS = [
-  { id: 'events', label: 'match.tabEvents' },
-  { id: 'lineups', label: 'match.tabLineups' },
-  { id: 'stats', label: 'match.tabStats' },
-] as const
+import type { MatchTab, MatchTabInfo } from '../utils/matchTabs'
 
 interface Props {
+  /** Which tabs the data source can fill. */
+  tabs: readonly MatchTabInfo[]
   active: MatchTab
   onChange: (tab: MatchTab) => void
 }
 
-export default function MatchTabs({ active, onChange }: Props) {
+export default function MatchTabs({ tabs, active, onChange }: Props) {
   const { t } = useTranslation()
   return (
     <div role="tablist" aria-label={t('match.tablist')} className="flex gap-2">
-      {TABS.map((tab) => (
+      {tabs.map((tab) => (
         <button
           key={tab.id}
           type="button"

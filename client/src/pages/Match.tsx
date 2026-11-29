@@ -4,12 +4,14 @@ import ErrorState from '../components/ErrorState'
 import EventsTimeline from '../components/EventsTimeline'
 import LineupsView from '../components/LineupsView'
 import MatchHeader from '../components/MatchHeader'
-import MatchTabs, { type MatchTab } from '../components/MatchTabs'
+import MatchTabs from '../components/MatchTabs'
+import { MATCH_TABS, type MatchTab } from '../utils/matchTabs'
 import PageLayout from '../components/PageLayout'
 import StatisticsBars from '../components/StatisticsBars'
 import TableSkeleton from '../components/TableSkeleton'
 import { useMatch } from '../hooks/useMatch'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useProvider } from '../hooks/useProvider'
 import { ApiError } from '../api/http'
 import NotFoundState from '../components/NotFoundState'
 
@@ -35,6 +37,11 @@ function MatchView({ matchId }: { matchId: number }) {
   const { t } = useTranslation()
   const match = useMatch(matchId)
   const data = match.data
+  // Only offer the tabs the data source can fill (the football-data.org free tier has none of them).
+  const features = useProvider().data?.features
+  const tabs = MATCH_TABS.filter((item) =>
+    item.id === 'events' ? features?.events : item.id === 'lineups' ? features?.lineups : features?.statistics,
+  )
   const notFound = match.error instanceof ApiError && match.error.status === 404
   usePageMeta({
     title: data
@@ -43,13 +50,13 @@ function MatchView({ matchId }: { matchId: number }) {
         ? t('notFound.matchTitle')
         : t('match.metaTitleFallback'),
     description: data
-      ? t('match.metaDescription', { home: data.teams.home.name, away: data.teams.away.name, league: data.league.name })
+      ? t(tabs.length > 0 ? 'match.metaDescription' : 'match.metaDescriptionBasic', { home: data.teams.home.name, away: data.teams.away.name, league: data.league.name })
       : undefined,
     noindex: !data,
   })
   // The active tab lives in the URL (?tab=lineups), so each tab is linkable.
   const [params, setParams] = useSearchParams()
-  const tab: MatchTab = params.get('tab') === 'lineups' ? 'lineups' : params.get('tab') === 'stats' ? 'stats' : 'events'
+  const tab: MatchTab | undefined = (tabs.find((item) => item.id === params.get('tab')) ?? tabs[0])?.id
   const setTab = (next: MatchTab) => setParams(next === 'events' ? {} : { tab: next }, { replace: true })
 
   return (
@@ -60,12 +67,16 @@ function MatchView({ matchId }: { matchId: number }) {
       {match.isSuccess && (
         <>
           <MatchHeader match={match.data} />
-          <MatchTabs active={tab} onChange={setTab} />
-          <div id="match-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-            {tab === 'events' && <EventsTimeline match={match.data} />}
-            {tab === 'lineups' && <LineupsView match={match.data} />}
-            {tab === 'stats' && <StatisticsBars match={match.data} />}
-          </div>
+          {tab && (
+            <>
+              <MatchTabs tabs={tabs} active={tab} onChange={setTab} />
+              <div id="match-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+                {tab === 'events' && <EventsTimeline match={match.data} />}
+                {tab === 'lineups' && <LineupsView match={match.data} />}
+                {tab === 'stats' && <StatisticsBars match={match.data} />}
+              </div>
+            </>
+          )}
         </>
       )}
     </MatchShell>

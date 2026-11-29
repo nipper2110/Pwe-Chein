@@ -128,6 +128,18 @@ These are legal-style texts written by an AI. Please have a native speaker read 
 | `errors.API_UNAVAILABLE` | "Match data is temporarily unavailable. Please check back later." Shown when the football data provider is down and nothing is saved. There is no "Try again" button on purpose. |
 | `common.staleNotice` | "Showing saved data. Scores may be out of date." A small note at the top of a page when the server had to use older saved data. In Burmese I used `သိမ်းထားတဲ့ ဒေတာ` for "saved data". |
 
+### Data provider switch (new and changed)
+
+| Key | Notes |
+|---|---|
+| `home.delayedNote` (new) | "Scores may be delayed: this free data source is not real-time." Shown on the home and team pages instead of the season banner. |
+| `home.noMatches`, `home.metaDescription`, `league.metaDescription` (changed) | No longer say "6 leagues" or promise form and zones. |
+| `match.metaDescriptionBasic`, `team.metaDescriptionCurrent` (new) | Page descriptions without lineups/statistics and without a season year. |
+| `privacy.services.api`, `terms.data.body` (changed, legal) | The provider's name is now `{{provider}}`. The privacy text also says that logos load from the provider's image server, which receives the visitor's IP address. Please review. |
+| `league.noScorers` (removed) | The top-scorers section is now hidden when there is nothing to show. |
+
+`home.seasonNote`, `team.seasonNote` and `season.label` are only shown when `DATA_PROVIDER=apifootball`.
+
 ### Both languages
 
 - `season.label` (ရာသီ / ฤดูกาล) and the season note: "free API plan limit" is translated literally.

@@ -5,7 +5,7 @@
 - [x] **Rate limiting** (`server/src/middleware/rateLimit.ts`)
   - 300 requests / 15 min per visitor on all `/api` routes.
   - 60 / 15 min on `/api/fixtures` and `/api/leagues/*`.
-  - 40 / 15 min shared by `/api/matches/:id`, `/api/teams/:id` and following a team (all can spend a real API-Football request).
+  - 40 / 15 min shared by `/api/matches/:id`, `/api/teams/:id` and following a team (all can spend a real data-provider request).
   - Friendly `429` message with `Retry-After`; the client shows it and does not retry 4xx errors.
 - [x] **Login brute-force protection**
   - Login: 5 failed attempts / 15 min per account + IP, and 20 failed attempts / 15 min per IP. Successful logins are never counted.
@@ -24,7 +24,7 @@ Done in code: `client/vercel.json` (the /api rewrite + single-page-app fallback)
 - [ ] Vercel project: Root Directory `client`, Framework `Vite`, build `npm run build`, output `dist`. One environment variable: `VITE_GOOGLE_CLIENT_ID` (see "Sign in with Google").
 - [ ] Render service: Root Directory `server`; start command `npm start`. Build command `npm install --include=dev && npm run build`
       (TypeScript is a dev dependency, and Render sets NODE_ENV=production, which would skip it otherwise).
-- [ ] Render environment variables: `NODE_ENV=production`, `MONGODB_URI`, `API_FOOTBALL_KEY`, `SEASON=2024`, `JWT_SECRET` (a NEW long random value, not your local one),
+- [ ] Render environment variables: `NODE_ENV=production`, `MONGODB_URI`, `FOOTBALL_DATA_KEY`, `JWT_SECRET` (a NEW long random value, not your local one),
       `DEBUG_IP_ENDPOINT=true` (temporary, see below), `GOOGLE_CLIENT_ID` (see "Sign in with Google"). Leave `TRUST_PROXY_HOPS` unset for now.
 - [ ] MongoDB Atlas > Network Access: allow `0.0.0.0/0` (Render's outgoing IPs change).
 - [ ] Render health check path: `/api/health`.
@@ -100,6 +100,9 @@ an unverified Google email is refused for both linking and creating accounts (on
 
 ## Later
 
+- [ ] Check football-data.org's terms (attribution, allowed use of crests). The docs pages did not state an attribution rule.
+- [ ] With a real key, check: the standings `form` order (hidden until known), whether top scorers are included in the free tier, and the score after a penalty shootout.
+- [ ] The privacy policy changed (data provider and logo loading): decide whether to move its "Last updated" date.
 - [ ] Add a recovery email and turn on 2-Step Verification for pwechein@gmail.com
 - [ ] Add pwechein@gmail.com as an Owner in Google Cloud and set it as the OAuth "User support email"
 

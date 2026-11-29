@@ -9,10 +9,10 @@ A free football scores and fixtures site in English, Burmese and Thai.
 ## Features
 
 - **Matches by date**: yesterday, today and tomorrow, grouped by league, with a date picker. Kick-off times are shown in your own time zone.
-- **Live scores**: live matches are pinned at the top and refresh every minute while something is being played.
-- **Match page**: score, events timeline (goals, cards, substitutions), lineups and statistics bars.
-- **Leagues**: standings (with form and zone colours) and top scorers for Premier League, La Liga, Serie A, Bundesliga, Ligue 1 and Champions League.
-- **Team page**: team info, season summary, recent results and next fixtures.
+- **Live matches** are pinned at the top and refreshed while something is being played. On the free football-data.org tier scores are delayed, and the site says so.
+- **Match page**: score, kick-off time, stadium, referee and round. Events, lineups and statistics tabs appear when the data source provides them (API-Football).
+- **Leagues**: standings, plus top scorers when available, for the 12 free-tier competitions: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League, Eredivisie, Primeira Liga, Championship, Brasileirão, World Cup and European Championship.
+- **Team page**: team info, recent results and next fixtures (plus a season summary with API-Football).
 - **Follow teams** (up to 20) and a **dashboard** with the matches of your followed teams.
 - **Accounts**: email + password sign-up, or "Sign in with Google".
 - **Three languages**: English, Burmese and Thai. The choice is remembered on the device and, when logged in, on the account.
@@ -27,7 +27,7 @@ A free football scores and fixtures site in English, Burmese and Thai.
 | Client | React 19, TypeScript, Vite 8, Tailwind CSS v4, React Router 7, TanStack Query 5, react-i18next (i18next 27), lucide-react |
 | Server | Node.js, Express 5, TypeScript (run with `tsx`), Mongoose 9 (MongoDB Atlas), zod 4, JSON Web Tokens in an httpOnly cookie, bcrypt, `express-rate-limit`, `google-auth-library` |
 | Auth | Email + password, and Google Identity Services (the browser sends a Google ID token, the server verifies it) |
-| Data | [API-Football](https://www.api-football.com/) (v3) |
+| Data | [football-data.org](https://www.football-data.org/) (v4, default) or [API-Football](https://www.api-football.com/) (v3), chosen with `DATA_PROVIDER` |
 | Hosting | Vercel (client), Render (server), MongoDB Atlas (database) |
 
 ## Architecture
@@ -44,35 +44,51 @@ Render ── Express API (auth, favorites, rate limits)
   ├──► MongoDB Atlas ── users + cache (CacheEntry)
   │         ▲  cache hit: answer right away
   ▼         │  cache miss: fetch, then store with an expiry time
-API-Football
+Provider adapter ──► football-data.org (default) or API-Football
 ```
 
-The browser never talks to API-Football and never sees its key. Only `server/src/services/apiFootball.ts` calls it.
+The browser never calls the football data APIs and never sees their keys. (Team and competition logos do load straight from the provider's image server.)
+
+## Data providers
+
+The server talks to its data source through one interface ([`provider.ts`](server/src/services/provider.ts)). Each adapter translates the provider's answers into the same response shapes, so the client does not care which one is used. Set `DATA_PROVIDER` in `server/.env` and restart the server.
+
+| | `footballdata` (default) | `apifootball` |
+|---|---|---|
+| Adapter | `services/footballData.ts` | `services/apiFootball.ts` |
+| Free limit | 10 requests per minute | 100 requests per day |
+| Season | current | only 2022-2024 (`SEASON`) |
+| Competitions | 12 | 6 |
+| Live scores | delayed | live |
+| Match events, lineups, statistics | not in the free tier (hidden) | yes |
+| Team season summary, standings form and zone colours | hidden | yes |
+
+The browser learns the leagues and available features from `GET /api/health`, so switching does not need a client rebuild. Team and league **IDs differ between providers**: followed teams are saved per provider, so after switching, the follows made with the other one are hidden (not deleted).
 
 ## How the API cache works
 
-The free API-Football plan allows only **100 requests per day**, so every call is cached in MongoDB.
-A request first looks for a `CacheEntry` (key + data + `expiresAt`). If it is still valid, the saved data is returned. If not, the server calls API-Football once and saves the answer.
-MongoDB's TTL index deletes expired entries automatically. This is *lazy caching*: nothing runs in the background, data is fetched only when a visitor asks for it.
-Every real API call is logged with its endpoint, and `GET /api/status` shows the remaining daily quota (that endpoint does not use quota).
+Free plans have small limits, so every answer is cached in MongoDB.
+A request first looks for a `CacheEntry` (key + data + `freshUntil`). While it is fresh, the saved data is returned. If not, the server calls the provider once and saves the answer.
+This is *lazy caching*: nothing runs in the background, data is fetched only when a visitor asks for it. Every real call is logged, and `GET /api/status` reports the quota without using any.
 
 | Data | Cache time |
 |---|---|
-| Leagues, teams, team season fixtures | 24 hours |
+| Team info | 24 hours |
 | Standings, top scorers | 6 hours |
-| Fixtures of a **past** day | 7 days |
-| Fixtures of a **future** day | 6 hours |
-| Fixtures of **today** | 1 hour, or 5 minutes while a match is live |
-| Live matches | 60 seconds |
-| Match details (events, lineups, statistics) | 7 days once finished, 60 seconds while live, 1 hour before kick-off |
+| Match lists (football-data.org) | 60 seconds while a match is live; 2 minutes after a kick-off the data has not caught up with; otherwise up to 1 hour (never past the next kick-off); 6 hours if all in the future; 7 days if all finished |
+| Match page | 7 days once finished, 60 seconds while live, up to 1 hour before |
+| API-Football fixtures | past day 7 days, future day 6 hours, today 1 hour (5 minutes while live), live list 60 seconds |
+| Team's matches | up to 1 hour (football-data.org), 24 hours (API-Football) |
 
-**When API-Football fails.** A circuit breaker stops all calls for a cooldown (15 minutes, or 60 for "account suspended") after the provider reports an account or limit problem, even inside an HTTP 200 answer. Expired cache entries are kept for 7 days, so the site can show saved data (the response gets the header `X-Data-Stale: true` and the page shows a note) instead of an error. With nothing saved, the API answers `503 API_UNAVAILABLE`. Identical requests that arrive at the same time share one API call.
+**Staying under 10 requests a minute (football-data.org).** One week-long request serves yesterday, today, tomorrow and the live list for every time zone. A sliding-window limiter never lets more than 10 calls go out in a minute: a caller waits up to 15 seconds for a free slot, otherwise it gets saved data. The limiter is per server process.
+
+**When a provider fails.** A circuit breaker stops all calls for a cooldown after an account or rate-limit problem (football-data.org: rejected key, or HTTP 429 until its counter resets; API-Football: its `errors` field, even with HTTP 200). Expired cache entries are kept for 7 days, so the site can show saved data (header `X-Data-Stale: true`, with a note on the page). With nothing saved, the API answers `503 API_UNAVAILABLE`. Identical requests that arrive together share one call.
 
 Rate limits protect the quota and the login: a global limit, a stricter limit on match and team pages, and failed-login limits per IP and per account.
 
 ## Local setup
 
-**Prerequisites:** Node.js 22 or newer, a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster, and a free [API-Football](https://www.api-football.com/) key.
+**Prerequisites:** Node.js 22 or newer, a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster, and a free [football-data.org](https://www.football-data.org/client/register) API token.
 
 ```bash
 git clone <repository-url>
@@ -97,12 +113,14 @@ Check that it works: open http://localhost:5001/api/health and http://localhost:
 | Variable | Description |
 |---|---|
 | `PORT` | Port of the API. Default `5001`. |
-| `API_FOOTBALL_KEY` | Your API-Football key. Server only, never commit it. |
-| `SEASON` | Season year to show. The free plan only allows 2022-2024. Default `2024`. |
+| `DATA_PROVIDER` | `footballdata` (default) or `apifootball`. |
+| `FOOTBALL_DATA_KEY` | Your football-data.org token. Server only, never commit it. |
+| `API_FOOTBALL_KEY` | Only for `apifootball`. Server only, never commit it. |
+| `SEASON` | Only for `apifootball`: season year (its free plan allows 2022-2024). Default `2024`. |
 | `MONGODB_URI` | MongoDB connection string (required). |
 | `JWT_SECRET` | Long random string (at least 32 characters) that signs login tokens (required). |
-| `API_BREAKER_MINUTES` | Circuit breaker: how long to stop calling API-Football after it reports an account or limit problem (`requests`, `rateLimit`, `token`). Empty = 15. |
-| `API_BREAKER_ACCESS_MINUTES` | Same, for `access` errors such as a suspended account. Empty = 60. |
+| `API_BREAKER_MINUTES` | Circuit breaker: API-Football only: cooldown after its limit errors (`requests`, `rateLimit`, `token`). Empty = 15. (football-data.org waits until its counter resets.) |
+| `API_BREAKER_ACCESS_MINUTES` | Cooldown after a rejected key or suspended account (both providers). Empty = 60. |
 | `TRUST_PROXY_HOPS` | How many proxies sit in front of Express. Empty = default (2 in production, 0 locally). |
 | `DEBUG_IP_ENDPOINT` | `true` enables `GET /api/_ip` briefly after deploying, to check the proxy setting. Default `false`. |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID. Empty = Google sign-in is switched off. |
@@ -132,7 +150,7 @@ cd server && npm run typecheck
 
 **Server on Render**
 - Root Directory `server`, build command `npm install --include=dev && npm run build`, start command `npm start`, health check path `/api/health`.
-- Environment variables: `NODE_ENV=production`, `MONGODB_URI`, `API_FOOTBALL_KEY`, `SEASON`, `JWT_SECRET` (a new random value), `GOOGLE_CLIENT_ID`.
+- Environment variables: `NODE_ENV=production`, `MONGODB_URI`, `FOOTBALL_DATA_KEY`, `JWT_SECRET` (a new random value), `GOOGLE_CLIENT_ID`. `DATA_PROVIDER` is only needed to use `apifootball` (then also `API_FOOTBALL_KEY` and `SEASON`).
 - **`TRUST_PROXY_HOPS`**: in production the request passes through Vercel and Render's load balancer before Express, so Express must trust 2 proxies (the default) to read the visitor's real IP. Without it, every visitor would share one IP and the rate limits would hit everybody at once. Trusting too many is also unsafe, because the header can be faked.
 - In MongoDB Atlas, allow network access from Render (its outgoing IPs change).
 
@@ -163,14 +181,15 @@ More detail and a post-deploy checklist are in [TODO.md](TODO.md).
 │       ├── middleware/     auth, rate limits, error handler
 │       ├── models/         User, CacheEntry (Mongoose)
 │       ├── routes/         all /api routes
-│       └── services/       apiFootball.ts (cache + the only API-Football caller), googleAuth.ts
+│       └── services/       provider.ts, footballData.ts, apiFootball.ts, cache.ts, rateLimiter.ts, googleAuth.ts
 ├── TODO.md                 deploy checklist and ideas
 └── TRANSLATION_NOTES.md    notes for reviewing the translations
 ```
 
 ## Known limitations
 
-- **API-Football free plan**: 100 requests per day, and only seasons 2022-2024, so the site shows the season set in `SEASON`. Some endpoints (such as "last/next fixtures of a team") are blocked, so the team and dashboard pages are built from cached season and date lists instead.
+- **football-data.org free tier**: 10 requests per minute and delayed scores. No goals, cards, substitutions, lineups or statistics. The match minute may be missing. The standings form guide is hidden.
+- **API-Football free plan** (if you switch back): 100 requests per day and only seasons 2022-2024.
 - **Render free tier**: the server sleeps when idle, so the first request after a break can take about 50 seconds.
 - **Rate-limit counters** live in server memory and reset on restart.
 - **Burmese and Thai texts** were written with AI help and are waiting for a native-speaker review (see `TRANSLATION_NOTES.md`).

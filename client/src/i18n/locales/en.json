@@ -61,18 +61,18 @@
   },
   "home": {
     "metaTitle": "Today's Football Fixtures & Live Scores",
-    "metaDescription": "Live scores and fixtures for the Premier League, La Liga, Serie A, Bundesliga, Ligue 1 and Champions League, grouped by league in your time zone.",
+    "metaDescription": "Football scores and fixtures for top leagues and cups, grouped by league in your time zone.",
     "heading": "Live football scores and fixtures",
     "seasonNote": "Standings and top scorers use this season (free API plan limit).",
-    "noMatches": "No matches in our 6 leagues on this day."
+    "noMatches": "No matches in our leagues on this day.",
+    "delayedNote": "Scores may be delayed: this free data source is not real-time."
   },
   "league": {
     "metaTitle": "{{name}} Standings & Top Scorers",
-    "metaDescription": "{{name}} table with form and zones, plus the top scorers.",
+    "metaDescription": "{{name}} standings, plus top scorers when available.",
     "standings": "Standings",
     "topScorers": "Top scorers",
     "noStandings": "No standings available yet.",
-    "noScorers": "No scorers available yet.",
     "choose": "Choose league",
     "goals": "Goals",
     "assists_one": "{{count}} assist",
@@ -118,7 +118,8 @@
     "startingXI": "Starting XI",
     "substitutes": "Substitutes",
     "assist": "assist: {{name}}",
-    "substitution": "Substitution"
+    "substitution": "Substitution",
+    "metaDescriptionBasic": "{{home}} vs {{away}} ({{league}}): score and match details."
   },
   "events": {
     "normalGoal": "Goal",
@@ -211,7 +212,8 @@
     "cleanSheets": "Clean sheets",
     "topFormation": "Top formation",
     "usedIn_one": "used in {{count}} match",
-    "usedIn_other": "used in {{count}} matches"
+    "usedIn_other": "used in {{count}} matches",
+    "metaDescriptionCurrent": "{{name}}: team info, recent results and next fixtures."
   },
   "follow": {
     "follow": "Follow",
@@ -333,7 +335,7 @@
       "intro": "These services help run the site:",
       "google": "Google Sign-In: lets you log in with your Google account.",
       "fonts": "Google Fonts: loads the site's fonts, so Google receives your IP address when a page loads.",
-      "api": "API-Football: the source of the match data. Our server asks it for matches; no user data is sent to it.",
+      "api": "{{provider}}: the source of the match data. Our server asks it for matches and sends it no user data. Team and competition logos load directly from its image server, so that server receives your IP address.",
       "mongo": "MongoDB Atlas: the database where accounts are stored.",
       "hosting": "Vercel and Render: host the website and the server. They may keep normal server logs, such as IP addresses."
     },
@@ -352,7 +354,7 @@
     },
     "data": {
       "title": "Match data",
-      "body": "Scores, fixtures, tables and statistics come from API-Football and may be delayed, incomplete or wrong. Do not rely on them for anything important. Pwechein is not for betting or gambling."
+      "body": "Match data, such as scores, fixtures and tables, comes from {{provider}} and may be delayed, incomplete or wrong. Do not rely on it for anything important. Pwechein is not for betting or gambling."
     },
     "use": {
       "title": "Acceptable use",

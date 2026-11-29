@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { useSeason } from '../hooks/useSeason'
+import { useProvider } from '../hooks/useProvider'
 
-/** Shows e.g. "Season 2024/25" so users know which season the stats are from. */
+/** Shows e.g. "Season 2024/25" when the data plan is limited to one season. Nothing for the current season. */
 export default function SeasonBadge() {
   const { t } = useTranslation()
-  const season = useSeason()
+  const season = useProvider().data?.season
   if (!season) return null
 
   return (

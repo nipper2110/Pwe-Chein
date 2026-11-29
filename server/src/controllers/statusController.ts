@@ -1,20 +1,22 @@
 import type { NextFunction, Request, Response } from "express";
 import { ApiUnavailableError, sendError } from "../utils/httpError.js";
 import { config } from "../config.js";
-import { getApiStatus, getUsageStats } from "../services/apiFootball.js";
+import { getUsageStats, provider } from "../services/provider.js";
 
+/** Health check, and what the client needs to know about the data source. Calls no external API. */
 export function health(_req: Request, res: Response): void {
-  res.json({ ok: true, season: config.SEASON });
+  const { id, name, season, leagues, features } = provider;
+  res.json({ ok: true, season, provider: { id, name }, leagues, features });
 }
 
 export async function status(_req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     // `usage` counts real API calls made by THIS server since it started.
-    res.json({ ...(await getApiStatus()), usage: getUsageStats() });
+    res.json({ provider: provider.id, ...(await provider.getStatus()), usage: getUsageStats() });
   } catch (err) {
-    // While the circuit breaker is open we do not call API-Football, but our own numbers are still useful.
+    // While the circuit breaker is open we do not call the provider, but our own numbers are still useful.
     if (err instanceof ApiUnavailableError) {
-      sendError(res, 503, "API_UNAVAILABLE", "API-Football is unavailable right now", { usage: getUsageStats() });
+      sendError(res, 503, "API_UNAVAILABLE", "The football data provider is unavailable right now", { usage: getUsageStats() });
       return;
     }
     next(err);

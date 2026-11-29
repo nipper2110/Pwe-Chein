@@ -1,4 +1,4 @@
-// Matches the shape our Express server returns (a trimmed API-Football fixture).
+// Matches the shape our Express server returns (the same for every data provider).
 export interface Team {
   id: number
   name: string

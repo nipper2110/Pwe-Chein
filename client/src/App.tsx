@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { clearStale } from './api/staleStore'
+import LeagueRedirect from './components/LeagueRedirect'
 import LanguageSync from './components/LanguageSync'
 import ProtectedRoute from './components/ProtectedRoute'
 import Account from './pages/Account'
@@ -15,7 +16,6 @@ import NotFound from './pages/NotFound'
 import Register from './pages/Register'
 import Team from './pages/Team'
 import Terms from './pages/Terms'
-import { DEFAULT_LEAGUE_ID } from './utils/leagues'
 
 /**
  * A normal website reloads on every link, which resets scroll and focus. In a single-page app
@@ -54,7 +54,7 @@ function App() {
       <LanguageSync />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/league" element={<Navigate to={`/league/${DEFAULT_LEAGUE_ID}`} replace />} />
+        <Route path="/league" element={<LeagueRedirect />} />
         <Route path="/league/:id" element={<League />} />
         <Route path="/match/:id" element={<Match />} />
         <Route path="/team/:id" element={<Team />} />

@@ -1,0 +1,38 @@
+import { config } from "../config.js";
+import { apiFootballProvider } from "./apiFootball.js";
+import { usage } from "./cache.js";
+import { footballDataProvider } from "./footballData.js";
+import type { Fixture, MatchDetail, StandingRow, TeamInfo, TeamPage, TopScorer } from "./footballTypes.js";
+
+export type ProviderId = "footballdata" | "apifootball";
+
+/** What every football data source must offer. The rest of the app only knows this interface. */
+export interface FootballProvider {
+  id: ProviderId;
+  /** Shown to visitors (privacy policy, terms). */
+  name: string;
+  /** The competitions we offer, in display order. IDs belong to this provider. */
+  leagues: { id: number; name: string; logo: string }[];
+  /** What the data source can deliver; the UI hides the rest. */
+  features: { events: boolean; lineups: boolean; statistics: boolean; delayedScores: boolean };
+  /** A fixed season year when the plan is limited to old seasons; null = the current season. */
+  season: number | null;
+
+  /** All matches on a date (YYYY-MM-DD) as seen in the given time zone. */
+  getFixturesByDate(date: string, timezone: string): Promise<Fixture[]>;
+  getLiveFixtures(): Promise<Fixture[]>;
+  getStandings(leagueId: number): Promise<StandingRow[][]>;
+  getTopScorers(leagueId: number): Promise<TopScorer[]>;
+  getMatch(matchId: number): Promise<MatchDetail | null>;
+  getTeam(teamId: number): Promise<TeamPage | null>;
+  getTeamInfo(teamId: number): Promise<TeamInfo | null>;
+
+  /** For GET /api/status. Must not use up quota. */
+  getStatus(): Promise<Record<string, unknown>>;
+  breakerSnapshot(): { open: boolean; until: string | null; reason: string | null };
+}
+
+/** Chosen once at startup by DATA_PROVIDER in server/.env. */
+export const provider: FootballProvider = config.DATA_PROVIDER === "apifootball" ? apiFootballProvider : footballDataProvider;
+
+export const getUsageStats = () => ({ ...usage, breaker: provider.breakerSnapshot() });

@@ -11,6 +11,7 @@ import TableSkeleton from '../components/TableSkeleton'
 import TeamHeader from '../components/TeamHeader'
 import { useTeam } from '../hooks/useTeam'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useProvider } from '../hooks/useProvider'
 import { ApiError } from '../api/http'
 import NotFoundState from '../components/NotFoundState'
 import { resultFor } from '../utils/results'
@@ -39,12 +40,15 @@ function TeamView({ teamId }: { teamId: number }) {
   const { t } = useTranslation()
   const team = useTeam(teamId)
   const data = team.data
+  const delayed = useProvider().data?.features.delayedScores ?? false
   const notFound = team.error instanceof ApiError && team.error.status === 404
   usePageMeta({
     title: data ? data.team.name : notFound ? t('notFound.teamTitle') : t('team.metaTitleFallback'),
-    description: data
-      ? t('team.metaDescription', { name: data.team.name, years: `${data.season}/${String(data.season + 1).slice(-2)}` })
-      : undefined,
+    description: !data
+      ? undefined
+      : data.season === null
+        ? t('team.metaDescriptionCurrent', { name: data.team.name })
+        : t('team.metaDescription', { name: data.team.name, years: `${data.season}/${String(data.season + 1).slice(-2)}` }),
     noindex: !data,
   })
 
@@ -57,9 +61,13 @@ function TeamView({ teamId }: { teamId: number }) {
         <>
           <TeamHeader data={team.data} />
 
-          <p className="flex items-center gap-2 text-xs text-slate-400">
-            <SeasonBadge /> {t('team.seasonNote')}
-          </p>
+          {team.data.season !== null ? (
+            <p className="flex items-center gap-2 text-xs text-slate-400">
+              <SeasonBadge /> {t('team.seasonNote')}
+            </p>
+          ) : (
+            delayed && <p className="text-xs text-slate-400">{t('home.delayedNote')}</p>
+          )}
 
           {team.data.summary && <SeasonSummary summary={team.data.summary} />}
 
@@ -76,7 +84,7 @@ function TeamView({ teamId }: { teamId: number }) {
             )}
           </section>
 
-          {/* Only shown when there are upcoming matches (the free plan usually has none). */}
+          {/* Only shown when there are upcoming matches (an old, finished season has none). */}
           {team.data.upcoming.length > 0 && (
             <section aria-labelledby="next-title" className="space-y-2">
               <h2 id="next-title" className="font-semibold">{t('team.nextFixtures')}</h2>

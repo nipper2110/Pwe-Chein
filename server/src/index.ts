@@ -6,8 +6,13 @@ import { connectDb } from "./db.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { apiLimiter } from "./middleware/rateLimit.js";
 import routes from "./routes/index.js";
+import { provider } from "./services/provider.js";
 
 const app = express();
+console.log(`[data] football data provider: ${provider.name}`);
+if (!(provider.id === "footballdata" ? config.FOOTBALL_DATA_KEY : config.API_FOOTBALL_KEY)) {
+  console.warn(`[data] WARNING: no API key set for ${provider.name} in server/.env`);
+}
 
 app.disable("x-powered-by"); // do not advertise "Express" to attackers
 // "trust proxy" tells Express how many proxies in front of it are ours. A number N means: ignore everything

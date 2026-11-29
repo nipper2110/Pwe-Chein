@@ -10,6 +10,7 @@ export default function StandingsTable({ rows }: { rows: StandingRow[] }) {
   const { t } = useTranslation()
   const labels = useLabels()
   const zones = buildZones(rows)
+  const showForm = rows.some((r) => r.form) // some data sources have no form guide: no empty column then
 
   return (
     <div className="space-y-2">
@@ -25,7 +26,9 @@ export default function StandingsTable({ rows }: { rows: StandingRow[] }) {
               <th scope="col" className="hidden px-2 sm:table-cell" title={t('standings.drawn')}>{t('standings.dShort')}</th>
               <th scope="col" className="hidden px-2 sm:table-cell" title={t('standings.lost')}>{t('standings.lShort')}</th>
               <th scope="col" className="px-2" title={t('standings.goalDifference')}>{t('standings.gdShort')}</th>
-              <th scope="col" className="hidden px-4 text-left md:table-cell" title={t('standings.form')}>{t('standings.formShort')}</th>
+              {showForm && (
+                <th scope="col" className="hidden px-4 text-left md:table-cell" title={t('standings.form')}>{t('standings.formShort')}</th>
+              )}
               <th scope="col" className="py-2 pl-2 pr-3 text-right" title={t('standings.points')}>{t('standings.ptsShort')}</th>
             </tr>
           </thead>
@@ -51,9 +54,11 @@ export default function StandingsTable({ rows }: { rows: StandingRow[] }) {
                   <td className="hidden px-2 text-center font-mono sm:table-cell">{r.all.draw}</td>
                   <td className="hidden px-2 text-center font-mono sm:table-cell">{r.all.lose}</td>
                   <td className="px-2 text-center font-mono">{r.goalsDiff > 0 ? `+${r.goalsDiff}` : r.goalsDiff}</td>
-                  <td className="hidden px-4 md:table-cell">
-                    <FormDots form={r.form} />
-                  </td>
+                  {showForm && (
+                    <td className="hidden px-4 md:table-cell">
+                      <FormDots form={r.form} />
+                    </td>
+                  )}
                   <td className="py-2 pl-2 pr-3 text-right font-mono font-bold">{r.points}</td>
                 </tr>
               )

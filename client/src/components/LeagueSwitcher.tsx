@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { LEAGUES, leagueLogo } from '../utils/leagues'
+import type { LeagueInfo } from '../api/health'
 import LeagueLogo from './LeagueLogo'
 
-export default function LeagueSwitcher({ activeId }: { activeId: number }) {
+export default function LeagueSwitcher({ leagues, activeId }: { leagues: LeagueInfo[]; activeId: number }) {
   const { t } = useTranslation()
   const scrollRef = useRef<HTMLElement>(null)
   const [canScrollMore, setCanScrollMore] = useState(false)
@@ -23,14 +23,14 @@ export default function LeagueSwitcher({ activeId }: { activeId: number }) {
 
   return (
     <div className="relative">
-      {/* Mobile: one scrolling row. Desktop (md+): wraps so all 6 leagues are visible. */}
+      {/* Mobile: one scrolling row. Desktop (md+): wraps so every league is visible. */}
       <nav
         ref={scrollRef}
         onScroll={update}
         aria-label={t('league.choose')}
         className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
       >
-        {LEAGUES.map((l) => (
+        {leagues.map((l) => (
           <Link
             key={l.id}
             to={`/league/${l.id}`}
@@ -39,7 +39,7 @@ export default function LeagueSwitcher({ activeId }: { activeId: number }) {
               l.id === activeId ? 'bg-pitch text-on-pitch' : 'bg-surface text-slate-300 hover:bg-slate-800'
             }`}
           >
-            <LeagueLogo src={leagueLogo(l.id)} size="sm" />
+            <LeagueLogo src={l.logo} size="sm" />
             {l.name}
           </Link>
         ))}

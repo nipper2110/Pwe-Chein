@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { sendError } from "../utils/httpError.js";
-import { getMatch } from "../services/apiFootball.js";
+import { provider } from "../services/provider.js";
 
 const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
 
@@ -12,7 +12,7 @@ export async function matchById(req: Request, res: Response, next: NextFunction)
     return;
   }
   try {
-    const match = await getMatch(parsed.data.id);
+    const match = await provider.getMatch(parsed.data.id);
     if (!match) {
       sendError(res, 404, "MATCH_NOT_FOUND", "Match not found");
       return;

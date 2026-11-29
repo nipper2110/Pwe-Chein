@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import { getFixturesByDate, getLiveFixtures } from "../services/apiFootball.js";
+import { provider } from "../services/provider.js";
 import { sendError } from "../utils/httpError.js";
 import { isValidTimeZone } from "../utils/timezone.js";
 
@@ -18,7 +18,7 @@ export async function fixturesByDate(req: Request, res: Response, next: NextFunc
     return;
   }
   try {
-    res.json(await getFixturesByDate(parsed.data.date, parsed.data.timezone));
+    res.json(await provider.getFixturesByDate(parsed.data.date, parsed.data.timezone));
   } catch (err) {
     next(err);
   }
@@ -26,7 +26,7 @@ export async function fixturesByDate(req: Request, res: Response, next: NextFunc
 
 export async function liveFixtures(_req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    res.json(await getLiveFixtures());
+    res.json(await provider.getLiveFixtures());
   } catch (err) {
     next(err);
   }

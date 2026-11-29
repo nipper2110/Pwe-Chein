@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import LegalPage from '../components/LegalPage'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { useProviderName } from '../hooks/useProvider'
 
 export default function Privacy() {
   const { t } = useTranslation()
+  const provider = useProviderName()
   usePageMeta({ title: t('privacy.title'), description: t('privacy.metaDescription') })
   return (
     <LegalPage
@@ -20,7 +22,7 @@ export default function Privacy() {
         {
           title: t('privacy.services.title'),
           paragraphs: [t('privacy.services.intro')],
-          items: [t('privacy.services.google'), t('privacy.services.fonts'), t('privacy.services.api'), t('privacy.services.mongo'), t('privacy.services.hosting')],
+          items: [t('privacy.services.google'), t('privacy.services.fonts'), t('privacy.services.api', { provider }), t('privacy.services.mongo'), t('privacy.services.hosting')],
         },
         { title: t('privacy.deletion.title'), paragraphs: [t('privacy.deletion.body')] },
       ]}

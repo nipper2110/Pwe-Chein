@@ -1,4 +1,5 @@
 import { useFixtures, useLiveFixtures } from './useFixtures'
+import { useProvider } from './useProvider'
 import type { Fixture } from '../types/fixture'
 import { addDays, toISODate } from '../utils/dates'
 import { mayBeLiveSoon } from '../utils/fixtureStatus'
@@ -21,6 +22,7 @@ const byKickoff = (a: Fixture, b: Fixture): number => a.fixture.date.localeCompa
  * one of the followed teams' matches is live or about to start.
  */
 export function useFollowedMatches(teamIds: Set<number>, now: number) {
+  const delayed = useProvider().data?.features.delayedScores ?? false
   const today = new Date(now)
   const days = [
     { key: 'today' as const, date: toISODate(today) },
@@ -33,7 +35,7 @@ export function useFollowedMatches(teamIds: Set<number>, now: number) {
   const isFollowed = (f: Fixture): boolean => teamIds.has(f.teams.home.id) || teamIds.has(f.teams.away.id)
 
   const followedByDay = days.map((_, i) => (queries[i].data ?? []).filter(isFollowed))
-  const soon = followedByDay[0].some((f) => mayBeLiveSoon(f, now))
+  const soon = followedByDay[0].some((f) => mayBeLiveSoon(f, now, delayed))
   const live = useLiveFixtures(soon, isFollowed)
 
   // Live data is fresher than the day lists, so live matches get their own section

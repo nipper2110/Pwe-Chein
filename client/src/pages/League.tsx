@@ -11,32 +11,41 @@ import TableSkeleton from '../components/TableSkeleton'
 import TopScorersList from '../components/TopScorersList'
 import { useStandings, useTopScorers } from '../hooks/useLeague'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { LEAGUES, isSupportedLeague, leagueLogo } from '../utils/leagues'
+import { useProvider } from '../hooks/useProvider'
+import type { LeagueInfo } from '../api/health'
 
 export default function League() {
   const { id } = useParams()
-  const leagueId = Number(id)
-  if (!isSupportedLeague(leagueId)) return <Navigate to="/league" replace />
-  return <LeagueView leagueId={leagueId} />
+  const provider = useProvider()
+  // The list of leagues comes from the server, so wait for it before deciding whether this id exists.
+  if (!provider.data) {
+    return (
+      <PageLayout>
+        {provider.isError ? <ErrorState error={provider.error} onRetry={() => void provider.refetch()} /> : <TableSkeleton rows={8} />}
+      </PageLayout>
+    )
+  }
+  const league = provider.data.leagues.find((l) => l.id === Number(id))
+  if (!league) return <Navigate to="/league" replace />
+  return <LeagueView key={league.id} league={league} leagues={provider.data.leagues} />
 }
 
-function LeagueView({ leagueId }: { leagueId: number }) {
+function LeagueView({ league, leagues }: { league: LeagueInfo; leagues: LeagueInfo[] }) {
   const { t } = useTranslation()
-  const standings = useStandings(leagueId)
-  const scorers = useTopScorers(leagueId)
-  const league = LEAGUES.find((l) => l.id === leagueId)
+  const standings = useStandings(league.id)
+  const scorers = useTopScorers(league.id)
   usePageMeta({
-    title: t('league.metaTitle', { name: league?.name }),
-    description: t('league.metaDescription', { name: league?.name }),
+    title: t('league.metaTitle', { name: league.name }),
+    description: t('league.metaDescription', { name: league.name }),
   })
 
   return (
     <PageLayout>
-      <LeagueSwitcher activeId={leagueId} />
+      <LeagueSwitcher leagues={leagues} activeId={league.id} />
 
       <div className="flex items-center gap-3">
-        <LeagueLogo src={leagueLogo(leagueId)} size="lg" />
-        <h1 className="text-xl font-bold">{league?.name}</h1>
+        <LeagueLogo src={league.logo} size="lg" />
+        <h1 className="text-xl font-bold">{league.name}</h1>
         <SeasonBadge />
       </div>
 
@@ -54,13 +63,15 @@ function LeagueView({ leagueId }: { leagueId: number }) {
           ))}
       </section>
 
-      <section aria-labelledby="scorers-title" className="space-y-2">
-        <h2 id="scorers-title" className="font-semibold">{t('league.topScorers')}</h2>
-        {scorers.isPending && <TableSkeleton rows={6} />}
-        {scorers.isError && <ErrorState error={scorers.error} onRetry={() => void scorers.refetch()} />}
-        {scorers.isSuccess && scorers.data.length === 0 && <EmptyState text={t('league.noScorers')} />}
-        {scorers.isSuccess && scorers.data.length > 0 && <TopScorersList scorers={scorers.data} />}
-      </section>
+      {/* Hidden completely when the data source has no scorers for this league (or its plan does not include them). */}
+      {!(scorers.isSuccess && scorers.data.length === 0) && (
+        <section aria-labelledby="scorers-title" className="space-y-2">
+          <h2 id="scorers-title" className="font-semibold">{t('league.topScorers')}</h2>
+          {scorers.isPending && <TableSkeleton rows={6} />}
+          {scorers.isError && <ErrorState error={scorers.error} onRetry={() => void scorers.refetch()} />}
+          {scorers.isSuccess && <TopScorersList scorers={scorers.data} />}
+        </section>
+      )}
     </PageLayout>
   )
 }

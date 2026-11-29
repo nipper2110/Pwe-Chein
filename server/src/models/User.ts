@@ -3,6 +3,8 @@ import { LANGUAGES, type Language } from "../utils/languages.js";
 
 export interface IFavoriteTeam {
   teamId: number;
+  /** Team ids differ between data providers. Missing on follows saved before this field existed (API-Football). */
+  provider?: "footballdata" | "apifootball";
   // A snapshot taken when the user follows the team, so the dashboard can show
   // the team without asking API-Football again.
   name: string;
@@ -23,7 +25,7 @@ export interface IUser {
 }
 
 const favoriteSchema = new Schema<IFavoriteTeam>(
-  { teamId: { type: Number, required: true }, name: { type: String, required: true }, logo: { type: String, required: true } },
+  { teamId: { type: Number, required: true }, provider: { type: String, enum: ["footballdata", "apifootball"] }, name: { type: String, required: true }, logo: { type: String, required: true } },
   { _id: false },
 );
 

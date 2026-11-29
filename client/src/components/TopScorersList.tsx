@@ -10,7 +10,9 @@ export default function TopScorersList({ scorers }: { scorers: TopScorer[] }) {
         return (
           <li key={s.player.id} className="flex items-center gap-3 border-t border-slate-800 px-3 py-2 first:border-t-0">
             <span className="w-5 text-center font-mono text-sm text-slate-400">{i + 1}</span>
-            <img src={s.player.photo} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-full bg-slate-800 object-cover" />
+            {s.player.photo && (
+              <img src={s.player.photo} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-full bg-slate-800 object-cover" />
+            )}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{s.player.name}</p>
               <p className="flex items-center gap-1 truncate text-xs text-slate-400">

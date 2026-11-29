@@ -4,6 +4,13 @@ import { z } from "zod";
 // Validate environment variables once at startup.
 const envSchema = z.object({
   PORT: z.coerce.number().default(5001),
+  // Which football data source to use. Empty = footballdata.
+  DATA_PROVIDER: z.preprocess(
+    (v) => (typeof v === "string" ? v.trim().toLowerCase() || undefined : v),
+    z.enum(["footballdata", "apifootball"]).default("footballdata"),
+  ),
+  FOOTBALL_DATA_KEY: z.string().trim().default(""),
+  // Only used when DATA_PROVIDER=apifootball:
   API_FOOTBALL_KEY: z.string().default(""),
   SEASON: z.coerce.number().default(2024),
   MONGODB_URI: z.string().min(1, "MONGODB_URI is missing in server/.env"),
@@ -11,7 +18,7 @@ const envSchema = z.object({
   NODE_ENV: z.string().default("development"),
   // The OAuth client ID from Google Cloud Console. Empty = Google sign-in is switched off (nothing crashes).
   GOOGLE_CLIENT_ID: z.string().trim().default(""),
-  // Circuit breaker: how long to stop calling API-Football after it reports an account/limit problem.
+  // Circuit breaker: how long to stop calling the data provider after it reports an account/limit problem.
   // Empty = default. "access" errors (e.g. account suspended) usually last longer, so they get their own value.
   API_BREAKER_MINUTES: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().positive().max(1440).default(15)),
   API_BREAKER_ACCESS_MINUTES: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().positive().max(1440).default(60)),

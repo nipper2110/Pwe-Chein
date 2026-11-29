@@ -40,11 +40,19 @@ export function sendError(
   res.status(status).json({ error: message, code, ...extra });
 }
 
-/** Thrown when API-Football fails or returns errors. Becomes a 502 instead of a generic 500. */
+/** Thrown when the data provider fails or returns errors. Becomes a 502 instead of a generic 500. */
 export class UpstreamError extends Error {}
 
 /**
- * Thrown when API-Football cannot be used right now (circuit breaker open, account problem, network failure, HTTP 5xx)
+ * Thrown when the data provider cannot be used right now (circuit breaker open, account problem, network failure, HTTP 5xx)
  * and we have no saved data to show instead. Becomes a 503 with the code API_UNAVAILABLE.
  */
-export class ApiUnavailableError extends Error {}
+export class ApiUnavailableError extends Error {
+  /** `quiet`: an expected block (breaker open, local rate limit) that does not need its own log line. */
+  constructor(
+    message: string,
+    readonly quiet = false,
+  ) {
+    super(message);
+  }
+}

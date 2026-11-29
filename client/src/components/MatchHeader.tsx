@@ -20,7 +20,8 @@ export default function MatchHeader({ match }: { match: MatchDetail }) {
       <h1 className="sr-only">{t('match.versus', { home: home.name, away: away.name })}</h1>
       <Link to={`/league/${match.league.id}`} className="mb-4 inline-flex items-center gap-2 text-xs text-slate-400 hover:text-slate-200">
         <LeagueLogo src={match.league.logo} size="sm" />
-        {match.league.name} · {labels.round(match.league.round)}
+        {match.league.name}
+        {match.league.round ? ` · ${labels.round(match.league.round)}` : ''}
       </Link>
 
       <div className="flex items-center justify-center gap-3">

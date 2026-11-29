@@ -1,11 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { sendError } from "../utils/httpError.js";
-import { SUPPORTED_LEAGUES, getStandings, getTopScorers } from "../services/apiFootball.js";
+import { provider } from "../services/provider.js";
 
-// Only our 6 leagues are allowed, so nobody can make us spend requests on other leagues.
+// Only our listed leagues are allowed, so nobody can make us spend requests on other leagues.
 const paramsSchema = z.object({
-  id: z.coerce.number().refine((id) => id in SUPPORTED_LEAGUES, "Unsupported league id"),
+  id: z.coerce.number().refine((id) => provider.leagues.some((l) => l.id === id), "Unsupported league id"),
 });
 
 function parseId(req: Request, res: Response): number | null {
@@ -21,7 +21,7 @@ export async function standings(req: Request, res: Response, next: NextFunction)
   const id = parseId(req, res);
   if (id === null) return;
   try {
-    res.json(await getStandings(id));
+    res.json(await provider.getStandings(id));
   } catch (err) {
     next(err);
   }
@@ -31,7 +31,7 @@ export async function topScorers(req: Request, res: Response, next: NextFunction
   const id = parseId(req, res);
   if (id === null) return;
   try {
-    res.json(await getTopScorers(id));
+    res.json(await provider.getTopScorers(id));
   } catch (err) {
     next(err);
   }

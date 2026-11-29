@@ -1,5 +1,5 @@
 /**
- * A circuit breaker for API-Football.
+ * A circuit breaker for a football data provider.
  *
  * Idea: if the provider tells us our account is suspended or out of requests, calling it again and again only
  * makes things worse (and can burn the quota). So we "open the circuit": for a cooldown period we do not call it
@@ -16,6 +16,7 @@ export class CircuitBreaker {
   constructor(
     private readonly now: () => number = Date.now,
     private readonly log: (line: string) => void = (line) => console.log(line),
+    private readonly provider = "API-Football",
   ) {}
 
   /** True if a call may be made right now. In the half-open state only one caller at a time gets true. */
@@ -32,7 +33,7 @@ export class CircuitBreaker {
     this.probing = false;
     if (this.openUntil === 0) return;
     this.openUntil = 0;
-    this.log(`[breaker] CLOSED: API-Football answered normally again (it was open because: ${this.reason})`);
+    this.log(`[breaker] CLOSED: ${this.provider} answered normally again (it was open because: ${this.reason})`);
     this.reason = "";
   }
 
@@ -49,7 +50,7 @@ export class CircuitBreaker {
     this.reason = reason;
     this.log(
       `[breaker] OPEN for ${cooldownMinutes} min (until ${new Date(this.openUntil).toISOString()}): ${reason}. ` +
-        `No requests will be sent to API-Football until then; saved data is served instead.`,
+        `No requests will be sent to ${this.provider} until then; saved data is served instead.`,
     );
   }
 
