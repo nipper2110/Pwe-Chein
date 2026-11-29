@@ -69,7 +69,7 @@ them. The list of things I am **not sure about** is in the second half of this f
 | `team.topFormation` | အသုံးအများဆုံး ကစားပုံစနစ် | "Formation" (4-2-3-1). |
 | `events.ownGoal` | မိမိဂိုးကိုယ်တိုင်သွင်းမိ | Correct but long. |
 | `events.cardUpgrade`, `status.BT`, `status.AWD`, `status.WO`, `status.INT`, `status.SUSP` | various | Rare statuses; literal translations. |
-| `timeline.HT` / `FT` / `AET` / `PEN` | ဝက်ချိန် / ပြီး / အပိုချိန်ပြီး / ပင်နယ်တီ | Short labels for the timeline pills. |
+| `timeline.HT` / `FT` / `AET` / `PEN` | ပွဲနားချိန် / ပြီး / အပိုချိန်ပြီး / ပင်နယ်တီ | Short labels for the timeline pills. |
 | `round.*` | ပုံမှန်ရာသီ - ပွဲစဉ် {{n}} ... | I added "ပွဲစဉ်" (round) to make "- 12" understandable. |
 | `errors.rateLimited.*` | ... | Long sentences about being blocked; please check they sound polite, not scary. |
 | **Register** (tone) | mixed | `ပါတယ်` (spoken-polite) and `သည်` (written) are mixed, e.g. `ရယူနေသည်` next to `ဒီနေ့`. Please choose one register and I will make all texts match. |
@@ -144,7 +144,7 @@ These are legal-style texts written by an AI. Please have a native speaker read 
 
 | Key | Notes |
 |---|---|
-| `live.halfTime` | The badge at half-time: `HT` / `ပွဲနားချိန်` / `พักครึ่ง`. Note that the match status text (`status.HT`) and the timeline label (`timeline.HT`) use a different Burmese word, `ဝက်ချိန်`. You may want to make them the same. |
+| `live.halfTime` | The badge at half-time: `HT` / `ပွဲနားချိန်` / `พักครึ่ง`. Burmese uses `ပွဲနားချိန်` for half-time everywhere: this badge, the match status text (`status.HT`) and the timeline label (`timeline.HT`). |
 | `footer.data` | "Data:" before the provider's name in the footer. The name itself is not translated. |
 
 ### Both languages
