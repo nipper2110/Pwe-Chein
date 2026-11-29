@@ -147,6 +147,22 @@ These are legal-style texts written by an AI. Please have a native speaker read 
 | `live.halfTime` | The badge at half-time: `HT` / `ပွဲနားချိန်` / `พักครึ่ง`. Burmese uses `ပွဲနားချိန်` for half-time everywhere: this badge, the match status text (`status.HT`) and the timeline label (`timeline.HT`). |
 | `footer.data` | "Data:" before the provider's name in the footer. The name itself is not translated. |
 
+### Prediction game (new): screens, nicknames and legal text
+
+All of `predictions.*`, `leaderboard.*`, `nickname.*`, the new `errors.*`, `errors.rateLimited.prediction` / `.nickname`, `validation.nickname_*`, `nav.ranking`, `nav.myTeamsTab` and the legal keys below are new and **not reviewed by a native speaker**.
+
+| Key | Notes |
+|---|---|
+| `predictions.predict` | Burmese `ခန့်မှန်းမယ်`, Thai `ทายผล`. |
+| `nav.ranking` | Short tab label (`အဆင့်` / `อันดับ`). The page title is `leaderboard.title` (`ဦးဆောင်သူစာရင်း` / `ตารางอันดับ`). |
+| `nav.myTeamsTab` | Bottom bar only. Burmese is shortened to `အသင်းများ` ("Teams") because the full `ကိုယ့်အသင်းများ` wrapped to two lines with five tabs. |
+| `leaderboard.exact` | Column heading, must stay very short (`အတိ` / `ตรงเป๊ะ`). Check that `အတိ` is understood. |
+| `nickname.*` | "Nickname" is `အမည်ဝှက်` / `ชื่อเล่น`. `အမည်ဝှက်` can suggest "secret name"; check it. |
+| `terms.game.*`, `terms.uncounted.*`, `terms.fairPlay.*` | **Legal text.** It must match the English exactly in meaning, above all the "no money, no prizes, not betting" sentence, which score counts, and when predictions do not count. |
+| `privacy.public.*`, `privacy.collect.game`, `privacy.collect.ip`, `privacy.use.body`, `privacy.deletion.body` | **Legal text** (new or changed): what is public, what is stored and for how long. |
+
+"Last updated" is now November 30, 2026 in all three languages.
+
 ### Both languages
 
 - `season.label` (ရာသီ / ฤดูกาล) and the season note: "free API plan limit" is translated literally.

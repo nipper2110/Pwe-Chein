@@ -320,7 +320,7 @@
     "data": "Data:"
   },
   "legal": {
-    "lastUpdated": "Last updated: November 29, 2026",
+    "lastUpdated": "Last updated: November 30, 2026",
     "contactTitle": "Contact",
     "contactText": "Questions, or requests to delete your data, can be sent to:"
   },
@@ -330,16 +330,17 @@
     "intro": "Pwechein (ပွဲချိန်) is a free football scores and fixtures service. This page explains what data the site keeps about you and why. It is written to match what the code actually does.",
     "collect": {
       "title": "What we collect",
-      "intro": "We only keep what is needed for accounts and for following teams:",
+      "intro": "We only keep what is needed for accounts, following teams and the score prediction game:",
       "email": "If you sign up with email: your name, your email address and a password hash (a scrambled version of your password; we never store the password itself).",
       "google": "If you sign in with Google: your Google account ID, and the name and email address Google gives us. We do not store your Google profile picture, and we never see your Google password.",
       "teams": "The teams you follow (team ID, name and logo) and the language you chose for your account.",
       "theme": "Your theme choice (light or dark) is saved only in your own browser, not on our server.",
-      "ip": "To stop abuse, the server briefly keeps your IP address in its memory to count repeated requests. It is not saved in our database."
+      "ip": "To stop abuse, the server briefly keeps some details in its memory to count repeated requests: your IP address; for log-in attempts, the email address entered; and when you save predictions or change your nickname, your account ID. These counters are not saved in our database.",
+      "game": "If you play the prediction game: your public nickname and when you last changed it, and your predictions (the match, your score guess, when you saved it, the result used and your points)."
     },
     "use": {
       "title": "How we use it",
-      "body": "Only to log you in and to show the teams you follow and their matches. There are no ads. We do not sell your data and we do not share it with anyone, except the services below that run the site."
+      "body": "To log you in, to show the teams you follow and their matches, and to run the prediction game and its leaderboard. There are no ads. We do not sell your data. We do not share it with anyone, except the public leaderboard described below and the services that run the site."
     },
     "cookies": {
       "title": "Cookies and local storage",
@@ -358,7 +359,13 @@
     },
     "deletion": {
       "title": "Deleting your data",
-      "body": "You can ask us to delete your account and all the data linked to it by emailing the address in the Contact section below. Send it from the email address of the account. We keep your data until you ask us to delete it."
+      "body": "You can ask us to delete your account and all the data linked to it, including your nickname and predictions, by emailing the address in the Contact section below. Send it from the email address of the account. We keep your data until you ask us to delete it."
+    },
+    "public": {
+      "title": "What others can see",
+      "leaderboard": "The leaderboard is public, also to people who are not logged in. It lists the top 50 players with their rank, nickname, points and number of exact scores. You can appear once at least one of your predictions has been scored. If you are below the top 50, only you are shown your row.",
+      "private": "The leaderboard never shows your real name or email address. Other people cannot see your individual predictions or your prediction history.",
+      "nickname": "When you first use the game or open your account page, you get a random nickname that is not based on your name or email. You can change it. Do not put anything in it that you want to keep private."
     }
   },
   "terms": {
@@ -384,6 +391,29 @@
     "changes": {
       "title": "Changes and stopping",
       "body": "We may change, suspend or stop the service at any time. We may also update these terms; the date above shows the latest update. The Privacy Policy explains how your data is handled."
+    },
+    "game": {
+      "title": "Score prediction game",
+      "free": "The game is free. There is no money, no prize and nothing of value to win or lose. Points have no value and cannot be exchanged for anything. It is not betting or gambling.",
+      "play": "Logged-in users can predict a match's final score from 7 days before kick-off, and change the prediction until kick-off. The kick-off time comes from our data provider and is checked with our server's clock.",
+      "points": "Points: 3 for the exact score; 2 for the correct result and goal difference (including a draw with a different score); 1 for the correct result only; 0 otherwise.",
+      "score": "Which score counts: we use the score after 90 minutes, including stoppage time. If our data provider does not give that score for a match that went to extra time, we use the score including extra time, and your prediction history shows a note on that match. Goals from a penalty shootout never count.",
+      "ranking": "The leaderboard ranks by points, then by number of exact scores, then by who reached their total first, based on the kick-off time of the last match that gave them points. If players are still level, the one who saved that prediction earlier ranks higher. The monthly leaderboard counts matches that kick off in the current calendar month in UTC.",
+      "timing": "Points are calculated when the leaderboard or a prediction history is opened, so they can appear late. Match data may be delayed or wrong. A score that is corrected after points have been given is not calculated again."
+    },
+    "uncounted": {
+      "title": "Predictions that do not count",
+      "intro": "A prediction gets no points and is left out of the leaderboard in these cases:",
+      "cancelled": "The match is cancelled or abandoned, or its result is awarded instead of played.",
+      "postponed": "The match is postponed or suspended for more than 14 days without a new date, or our data provider no longer has it after 14 days. If a new date is announced, the prediction is kept and can be changed until the new kick-off.",
+      "noScore": "No final score that we can use is available 7 days after kick-off. This includes a penalty shootout where the shootout goals cannot be separated from the score.",
+      "late": "The prediction was saved at or after the real kick-off time, for example because the match was moved earlier."
+    },
+    "fairPlay": {
+      "title": "Nicknames and fair play",
+      "names": "Nicknames must not be offensive, pretend to be another person or organisation, or contain private information about anyone.",
+      "cheating": "Do not cheat, for example by using more than one account to climb the leaderboard, using automated tools to play, or exploiting a fault in the site.",
+      "action": "We may change or remove a nickname, remove predictions or points, or remove accounts that break these rules. We may also correct or reset points when something has gone wrong, and we may change or end the game at any time. To report a nickname or cheating, email the address in the Contact section below."
     }
   },
   "predictions": {

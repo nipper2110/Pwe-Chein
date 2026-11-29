@@ -60,7 +60,7 @@ export default function Leaderboard() {
       {data && data.entries.length === 0 && <EmptyState text={t('leaderboard.empty')} />}
       {data && data.entries.length > 0 && <LeaderboardTable rows={data.entries} extra={mineBelow} />}
 
-      {data && user.data && !data.me && <p className="text-sm text-slate-400">{t('leaderboard.notRanked')}</p>}
+      {data && data.entries.length > 0 && user.data && !data.me && <p className="text-sm text-slate-400">{t('leaderboard.notRanked')}</p>}
       {user.isSuccess && !user.data && (
         <p className="text-sm">
           <Link to="/login" state={{ from: '/leaderboard' }} className={link}>{t('predictions.loginToPredict')}</Link>

@@ -98,6 +98,32 @@ an unverified Google email is refused for both linking and creating accounts (on
   Stronger fix if it ever matters: put a Vercel Edge Middleware or a Cloudflare worker in front that adds a secret header, and make the server require it.
 - The per-account login limit also lets a stranger lock your account for an hour by failing 15 times. Accepted trade-off.
 
+## Prediction game
+
+### Before the first public deploy
+- [ ] Deploy client and server together (the new pages need the new API).
+- [ ] After the first deploy, check in MongoDB Atlas that `users` has a unique index on `nicknameKey` and `predictions` a unique index on `userId, provider, matchId` (Mongoose creates them at startup).
+- [ ] Have a native speaker review the Burmese and Thai game and legal texts (see `TRANSLATION_NOTES.md`).
+- [ ] Consider a legal review of the Terms and Privacy Policy now that there is a public leaderboard.
+
+### Check with real match data
+- [ ] An extra-time match: does football-data.org's free tier send `score.regularTime` (or `extraTime`)? If not, history shows the "includes extra time" note.
+- [ ] A penalty shootout: confirm `score.fullTime` INCLUDES the shootout kicks. The code assumes this (from one docs example); if it is wrong, points can be wrong when `regularTime` is missing.
+- [ ] A postponed match: does it keep the same id when it gets a new date?
+- [ ] How late do finished results arrive on the free tier?
+
+### Delete a user (when someone asks by email)
+The request must come from the account's own email address. In MongoDB Atlas, in this order:
+1. In `users`, find the account by `email` and copy its `_id`.
+2. In `predictions`, delete every document matching `{ "userId": { "$oid": "THAT_ID" } }`.
+3. Delete the `users` document (this removes the nickname and followed teams too).
+4. Reply to confirm. The leaderboard drops the player within a minute.
+
+### Moderation
+- **Offensive nickname:** in `users`, remove `nickname`, `nicknameKey` and `nicknameChangedAt`. A random name is created next time it is needed. (This does not stop the person from choosing the same name again; delete the account if that happens.)
+- **Cheating:** delete the affected `predictions` documents, or the whole account as above.
+- A change of points shows on the leaderboard within a minute.
+
 ## Later
 
 - [ ] Check football-data.org's terms (attribution, allowed use of crests). The docs pages did not state an attribution rule.
@@ -111,4 +137,6 @@ an unverified Google email is refused for both linking and creating accounts (on
 - [ ] Social link previews (WhatsApp, Facebook) do not run JavaScript, so every page shows the generic site preview. Fixing it needs prerendering or server-side rendering.
 - [ ] Some team logos (for example Juventus) are white/outlined and look faint on the light theme.
 - [ ] The dashboard and match cards could use a "last updated" hint, since cached data can be up to an hour old.
-- [ ] Desktop has no "Account" page link (the avatar menu covers it); only the mobile tab bar opens `/account`.
+- [x] Desktop now has an "Account" link in the avatar menu.
+- [ ] Prediction game: no "delete my account" button yet (deletion is manual, see above).
+- [ ] The client bundle is over 500 kB (about 162 kB compressed). Loading the less used pages on demand would shrink it.

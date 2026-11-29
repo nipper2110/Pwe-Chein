@@ -14,6 +14,7 @@ A free football scores and fixtures site in English, Burmese and Thai.
 - **Match page**: score, kick-off time and round, plus stadium and referee when available.
 - **Team page**: team info, recent results and next fixtures.
 - **Follow teams** (up to 20) and see their matches from yesterday to tomorrow, including live ones, on a personal **dashboard**.
+- **Score predictions**: predict upcoming matches, see your history and points, and compete on an all-time and monthly leaderboard under a public nickname. Free, with no money or prizes.
 - **Accounts**: email and password, or Sign in with Google.
 - **Three languages**: English, Burmese and Thai. The choice is saved on the device and, when logged in, on the account.
 - **Dark and light mode** (dark by default), with a responsive layout and a bottom tab bar on phones.
@@ -40,10 +41,10 @@ Browser
 Vercel            React app, rewrites /api/* (same origin, so the login cookie works)
    │
    ▼
-Render            Express API: auth, followed teams, rate limits
+Render            Express API: auth, followed teams, predictions, rate limits
    │
    ▼
-MongoDB Atlas     cache (CacheEntry) and user accounts
+MongoDB Atlas     cache (CacheEntry), user accounts and predictions
    │              only when there is no fresh cache entry
    ▼
 football-data.org
@@ -91,6 +92,16 @@ API-Football has its own times, in [`apiFootball.ts`](server/src/services/apiFoo
 - **Stale fallback:** expired entries are kept for 7 more days. If a refresh fails, the API returns the saved data with `X-Data-Stale: true` and the page shows a note. With nothing saved during an outage, it returns `503 API_UNAVAILABLE`.
 
 The Express API also limits requests per visitor, with extra limits on failed logins and on sign-ups.
+
+## Prediction game
+
+- **Locking:** predictions open 7 days before kick-off. The server checks kick-off with the provider's match data and its own clock; the browser sends only the score.
+- **Points:** 3 for the exact score, 2 for the right result and goal difference, 1 for the right result. The 90-minute score counts. If it is unavailable after extra time, the score including extra time is used and marked. Shootout goals never count.
+- **Lazy scoring:** there is no background job. Opening the leaderboard or a history scores waiting matches in batches: at most 2 provider requests per run and one run per 5 minutes, never one request per prediction.
+- **Fairness:** anything saved at or after the final kick-off time is voided, even if the match was moved earlier. Cancelled matches and long postponements do not count.
+- **Privacy:** the public leaderboard shows the top 50 by nickname, never names or email addresses.
+
+The rules are in [`rules.ts`](server/src/services/predictions/rules.ts); players read them in the Terms of Service.
 
 ## Local setup
 
@@ -191,9 +202,9 @@ See [TODO.md](TODO.md) for the post-deploy checklist.
 │   └── src/
 │       ├── controllers/    request handlers
 │       ├── middleware/     auth, rate limits, errors, cache headers
-│       ├── models/         User and CacheEntry
+│       ├── models/         User, Prediction and CacheEntry
 │       ├── routes/         API routes
-│       ├── services/       provider adapters, cache, rate limiter, circuit breaker, Google auth
+│       ├── services/       providers, cache, limiter, circuit breaker, predictions/, nickname/, Google auth
 │       └── utils/          small helpers
 └── docs/                   README images
 ```
@@ -204,6 +215,7 @@ See [TODO.md](TODO.md) for the post-deploy checklist.
 - **Match and player detail:** with the default provider there are no lineups, goal or card timelines, substitutions, match statistics or player photos. Top scorers appear only if the API returns them. The live match minute may be missing.
 - **Render free tier:** after a period of inactivity, the first request can take about 50 seconds (cold start).
 - **In-memory state:** rate-limit counters and circuit breaker state reset when the server restarts.
+- **Predictions:** points can appear late, because they are calculated when someone opens the game and the free data is delayed. Score corrections made afterwards are not applied. Predictions made with one data provider wait while another is active.
 - **Accounts:** an account created with Google cannot use password login, because setting a password is not supported yet.
 - **Translations:** the Burmese and Thai text was written with AI help and still needs native-speaker review. See [TRANSLATION_NOTES.md](TRANSLATION_NOTES.md).
 

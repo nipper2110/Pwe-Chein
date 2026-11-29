@@ -8,7 +8,7 @@
 
 ## Project overview
 
-A full-stack football website showing live scores, fixtures, standings, match details and top scorers. Data comes from football-data.org (default) or API-Football (optional). Logged-in users can follow favorite teams and get a personal dashboard.
+A full-stack football website showing live scores, fixtures, standings, match details and top scorers. Data comes from football-data.org (default) or API-Football (optional). Logged-in users can follow favorite teams, get a personal dashboard, and play a free score prediction game with a leaderboard.
 
 ## Tech stack
 
@@ -25,7 +25,7 @@ A full-stack football website showing live scores, fixtures, standings, match de
 pwechein/
 ├── client/src/
 │   ├── components/   # reusable UI (MatchCard, StandingsTable, LiveBadge...)
-│   ├── pages/        # Home, Match, League, Team, Login, Register, Dashboard
+│   ├── pages/        # Home, Match, League, Team, Login, Register, Dashboard, Leaderboard, Predictions
 │   ├── api/          # functions that call our backend
 │   ├── hooks/        # custom hooks (useFixtures, useStandings...)
 │   └── types/        # shared TypeScript types
@@ -33,8 +33,8 @@ pwechein/
     ├── routes/
     ├── controllers/
     ├── services/     # provider.ts (interface), footballData.ts and apiFootball.ts (one per data
-    │                 # provider), cache.ts, rateLimiter.ts, circuitBreaker.ts
-    ├── models/       # Mongoose models (User, CacheEntry)
+    │                 # provider), cache.ts, rateLimiter.ts, circuitBreaker.ts, predictions/, nickname/
+    ├── models/       # Mongoose models (User, CacheEntry, Prediction)
     ├── middleware/   # auth, error handler
     └── index.ts
 ```
@@ -82,6 +82,18 @@ pwechein/
   - Live matches: 60 seconds, and only while matches are actually live
   - Finished match details (lineups, events, statistics): 7 days (they never change)
 - Supported leagues (ids): Premier League 39, La Liga 140, Serie A 135, Bundesliga 78, Ligue 1 61, Champions League 2.
+
+## Score prediction game
+
+- Free, with no money or prizes. Keep it that way, and keep "not for betting" in the Terms.
+- The browser only sends a match id and a score. Kick-off time and status come from provider data, and the SERVER's clock decides locking. A prediction saved at or after the final kick-off is voided at scoring.
+- Predictions open 7 days before kick-off. Looking up a match for saving must use the shared match lists, never one request per id.
+- Points: exact score 3, right result and goal difference 2, right result 1, otherwise 0. Use the 90-minute score; if unavailable after extra time, the score including extra time (flagged and shown in history). Shootout goals NEVER count.
+- Scoring is lazy (no cron): at most 2 provider requests per run (1 single-match lookup), one run per 5 minutes. Never one request per prediction. Only `pending` rows may change.
+- Store the provider with every prediction.
+- Leaderboard: all time and this UTC month (by kick-off), top 50 plus the viewer's own row. Public rows must never contain an email, real name or user id.
+- Nicknames: 3-30 code points, unique ignoring case, spaces, `_` and `-`; invisible characters are removed, control characters refused; one change per 7 days. The default is random.
+- If these rules change, update the Terms, the leaderboard rules text and the Privacy Policy in all three languages, plus "Last updated".
 
 ## Design: "Stadium Night" dark theme
 

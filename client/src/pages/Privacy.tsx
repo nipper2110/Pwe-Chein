@@ -15,9 +15,10 @@ export default function Privacy() {
         {
           title: t('privacy.collect.title'),
           paragraphs: [t('privacy.collect.intro')],
-          items: [t('privacy.collect.email'), t('privacy.collect.google'), t('privacy.collect.teams'), t('privacy.collect.theme'), t('privacy.collect.ip')],
+          items: [t('privacy.collect.email'), t('privacy.collect.google'), t('privacy.collect.teams'), t('privacy.collect.game'), t('privacy.collect.theme'), t('privacy.collect.ip')],
         },
         { title: t('privacy.use.title'), paragraphs: [t('privacy.use.body')] },
+        { title: t('privacy.public.title'), paragraphs: [t('privacy.public.leaderboard'), t('privacy.public.private'), t('privacy.public.nickname')] },
         { title: t('privacy.cookies.title'), paragraphs: [t('privacy.cookies.cookie'), t('privacy.cookies.storage'), t('privacy.cookies.google')] },
         {
           title: t('privacy.services.title'),
