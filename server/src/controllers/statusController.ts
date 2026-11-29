@@ -5,8 +5,8 @@ import { getUsageStats, provider } from "../services/provider.js";
 
 /** Health check, and what the client needs to know about the data source. Calls no external API. */
 export function health(_req: Request, res: Response): void {
-  const { id, name, season, leagues, features } = provider;
-  res.json({ ok: true, season, provider: { id, name }, leagues, features });
+  const { id, name, url, season, leagues, features } = provider;
+  res.json({ ok: true, season, provider: { id, name, url }, leagues, features });
 }
 
 export async function status(_req: Request, res: Response, next: NextFunction): Promise<void> {

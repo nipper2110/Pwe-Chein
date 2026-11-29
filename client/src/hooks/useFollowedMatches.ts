@@ -3,6 +3,7 @@ import { useProvider } from './useProvider'
 import type { Fixture } from '../types/fixture'
 import { addDays, toISODate } from '../utils/dates'
 import { mayBeLiveSoon } from '../utils/fixtureStatus'
+import { splitLive } from '../utils/liveMatches'
 
 export interface DayMatches {
   /** Which day this is; the page turns it into a translated word. */
@@ -38,9 +39,8 @@ export function useFollowedMatches(teamIds: Set<number>, now: number) {
   const soon = followedByDay[0].some((f) => mayBeLiveSoon(f, now, delayed))
   const live = useLiveFixtures(soon, isFollowed)
 
-  // Live data is fresher than the day lists, so live matches get their own section
-  // and are removed from the day sections to avoid showing them twice.
-  const liveMatches = (live.data ?? []).filter(isFollowed).sort(byKickoff)
+  // Live matches (from either answer, see splitLive) get their own section and leave the day sections.
+  const { live: liveMatches } = splitLive(followedByDay.flat(), (live.data ?? []).filter(isFollowed))
   const liveIds = new Set(liveMatches.map((f) => f.fixture.id))
 
   const result: DayMatches[] = days.map((day, i) => ({

@@ -232,6 +232,7 @@ async function getTeam(teamId: number): Promise<TeamPage | null> {
 export const footballDataProvider: FootballProvider = {
   id: "footballdata",
   name: NAME,
+  url: "https://www.football-data.org",
   leagues: COMPETITIONS.map((c) => ({ id: c.id, name: c.name, logo: emblemUrl(c.code) })),
   features: { events: false, lineups: false, statistics: false, delayedScores: true },
   season: null,

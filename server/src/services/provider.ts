@@ -11,6 +11,8 @@ export interface FootballProvider {
   id: ProviderId;
   /** Shown to visitors (privacy policy, terms). */
   name: string;
+  /** The provider's website, for the data credit in the footer. */
+  url: string;
   /** The competitions we offer, in display order. IDs belong to this provider. */
   leagues: { id: number; name: string; logo: string }[];
   /** What the data source can deliver; the UI hides the rest. */

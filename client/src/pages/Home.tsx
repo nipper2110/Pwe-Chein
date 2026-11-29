@@ -15,6 +15,7 @@ import { usePageMeta } from '../hooks/usePageMeta'
 import type { Fixture } from '../types/fixture'
 import { toISODate } from '../utils/dates'
 import { mayBeLiveSoon } from '../utils/fixtureStatus'
+import { splitLive } from '../utils/liveMatches'
 
 /** Groups matches by league, in the order the server lists the leagues. */
 function groupByLeague(fixtures: Fixture[], order: number[]): { league: Fixture['league']; matches: Fixture[] }[] {
@@ -43,12 +44,12 @@ export default function Home() {
   // Only poll live scores when it can actually matter (saves our 100 requests/day).
   const soon = isToday && (day.data ?? []).some((f) => mayBeLiveSoon(f, now, delayed))
   const live = useLiveFixtures(soon)
-  const liveMatches = useMemo(() => (isToday ? (live.data ?? []) : []), [isToday, live.data])
-
-  const groups = useMemo(() => {
-    const liveIds = new Set(liveMatches.map((f) => f.fixture.id))
-    return groupByLeague((day.data ?? []).filter((f) => !liveIds.has(f.fixture.id)), provider?.leagues.map((l) => l.id) ?? [])
-  }, [day.data, liveMatches, provider])
+  // Only today has a "Live now" section. Both sections come from one split, so they can never disagree.
+  const { live: liveMatches, rest } = useMemo(
+    () => (isToday ? splitLive(day.data ?? [], live.data ?? []) : { live: [], rest: day.data ?? [] }),
+    [isToday, day.data, live.data],
+  )
+  const groups = useMemo(() => groupByLeague(rest, provider?.leagues.map((l) => l.id) ?? []), [rest, provider])
 
   return (
     <PageLayout>

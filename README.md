@@ -23,13 +23,13 @@ A free football scores and fixtures site in English, Burmese and Thai.
 
 ## Tech stack
 
-| Part | Technologies |
-|---|---|
-| Client | React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 7, TanStack Query 5, i18next + react-i18next, lucide-react. Linted with oxlint. |
-| Server | Node.js, Express 5, TypeScript (`tsx` in development), Mongoose 9, zod 4, jsonwebtoken, bcrypt, google-auth-library, express-rate-limit, cookie-parser, cors, dotenv |
-| Auth | JWT in an httpOnly cookie. Google Identity Services, with the ID token verified on the server. |
-| Data | [football-data.org](https://www.football-data.org/) v4 (default) or API-Football v3 |
-| Hosting | Vercel (client), Render (server), MongoDB Atlas (database) |
+| Part    | Technologies                                                                                                                                                         |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Client  | React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 7, TanStack Query 5, i18next + react-i18next, lucide-react. Linted with oxlint.                           |
+| Server  | Node.js, Express 5, TypeScript (`tsx` in development), Mongoose 9, zod 4, jsonwebtoken, bcrypt, google-auth-library, express-rate-limit, cookie-parser, cors, dotenv |
+| Auth    | JWT in an httpOnly cookie. Google Identity Services, with the ID token verified on the server.                                                                       |
+| Data    | [football-data.org](https://www.football-data.org/) v4 (default) or API-Football v3                                                                                  |
+| Hosting | Vercel (client), Render (server), MongoDB Atlas (database)                                                                                                           |
 
 ## Architecture
 
@@ -55,13 +55,13 @@ The browser never calls the data API and never sees its key. Team and competitio
 
 The app depends on one interface, [`FootballProvider`](server/src/services/provider.ts). Each adapter converts its provider's data into the same response shapes. Choose one with `DATA_PROVIDER` in `server/.env`, then restart the server.
 
-| | `footballdata` (default) | `apifootball` |
-|---|---|---|
-| Free plan limit | 10 requests per minute | 100 requests per day |
-| Season | Current | The one set in `SEASON` (the free plan allows 2022-2024) |
-| Competitions | 12 | 6 |
-| Match events, lineups, statistics | Hidden | Shown |
-| Team season summary, standings form and zone colours | Hidden | Shown |
+|                                                      | `footballdata` (default) | `apifootball`                                            |
+| ---------------------------------------------------- | ------------------------ | -------------------------------------------------------- |
+| Free plan limit                                      | 10 requests per minute   | 100 requests per day                                     |
+| Season                                               | Current                  | The one set in `SEASON` (the free plan allows 2022-2024) |
+| Competitions                                         | 12                       | 6                                                        |
+| Match events, lineups, statistics                    | Hidden                   | Shown                                                    |
+| Team season summary, standings form and zone colours | Hidden                   | Shown                                                    |
 
 The client reads the competitions and available features from `GET /api/health`. It hides what a provider cannot supply and needs no rebuild after a switch. The top scorers section is hidden when none are returned.
 
@@ -71,16 +71,16 @@ Team and competition IDs differ between providers. Followed teams are stored per
 
 **MongoDB TTL cache.** Data is fetched only when a visitor asks for it and there is no fresh copy. No background jobs run.
 
-| football-data.org data | Fresh for |
-|---|---|
-| Team info | 24 hours |
-| Standings | 6 hours (1 hour if there is no table) |
-| Top scorers | 6 hours |
-| Match list with a live match | 60 seconds |
-| Match list where a recent kick-off still shows "not started" | 2 minutes |
-| Other current match lists, and a team's matches | Up to 1 hour, shortened for an upcoming kick-off |
-| Match list entirely in the future / past and all finished | 6 hours / 7 days |
-| Single match | 7 days if finished, 60 seconds if live, otherwise up to 1 hour (5 minutes if not found) |
+| football-data.org data                                       | Fresh for                                                                               |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Team info                                                    | 24 hours                                                                                |
+| Standings                                                    | 6 hours (1 hour if there is no table)                                                   |
+| Top scorers                                                  | 6 hours                                                                                 |
+| Match list with a live match                                 | 60 seconds                                                                              |
+| Match list where a recent kick-off still shows "not started" | 2 minutes                                                                               |
+| Other current match lists, and a team's matches              | Up to 1 hour, shortened for an upcoming kick-off                                        |
+| Match list entirely in the future / past and all finished    | 6 hours / 7 days                                                                        |
+| Single match                                                 | 7 days if finished, 60 seconds if live, otherwise up to 1 hour (5 minutes if not found) |
 
 API-Football has its own times, in [`apiFootball.ts`](server/src/services/apiFootball.ts).
 
@@ -97,7 +97,7 @@ The Express API also limits requests per visitor, with extra limits on failed lo
 **Prerequisites:** Node.js 22, a [MongoDB Atlas](https://www.mongodb.com/atlas) cluster (the free tier is enough) and a free [football-data.org API token](https://www.football-data.org/client/register).
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/nipper2110/Pwe-Chein.git
 cd Pwe-Chein
 
 # Terminal 1: server
@@ -117,25 +117,25 @@ To check the server, open http://localhost:5001/api/health. `/api/status` report
 
 ### Server variables (`server/.env`)
 
-| Variable | Description |
-|---|---|
-| `PORT` | API port. Default 5001. |
-| `DATA_PROVIDER` | `footballdata` (default) or `apifootball`. |
-| `FOOTBALL_DATA_KEY` | football-data.org token. Needed for the default provider. |
-| `API_FOOTBALL_KEY` | API-Football key. Only for `apifootball`. |
-| `SEASON` | Season year. Only for `apifootball`. Default 2024. |
-| `MONGODB_URI` | MongoDB connection string. Required. |
-| `JWT_SECRET` | Random string of at least 32 characters that signs login tokens. Required. |
-| `API_BREAKER_MINUTES` | API-Football cooldown after limit or token errors. Default 15. |
-| `API_BREAKER_ACCESS_MINUTES` | Cooldown after a rejected key or access error, for both providers. Default 60. |
-| `TRUST_PROXY_HOPS` | Number of proxies in front of Express. Default 2 in production, 0 otherwise. |
-| `DEBUG_IP_ENDPOINT` | `true` temporarily enables `/api/_ip` to check the proxy setting. Default `false`. |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID. Empty switches Google sign-in off. |
+| Variable                     | Description                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `PORT`                       | API port. Default 5001.                                                            |
+| `DATA_PROVIDER`              | `footballdata` (default) or `apifootball`.                                         |
+| `FOOTBALL_DATA_KEY`          | football-data.org token. Needed for the default provider.                          |
+| `API_FOOTBALL_KEY`           | API-Football key. Only for `apifootball`.                                          |
+| `SEASON`                     | Season year. Only for `apifootball`. Default 2024.                                 |
+| `MONGODB_URI`                | MongoDB connection string. Required.                                               |
+| `JWT_SECRET`                 | Random string of at least 32 characters that signs login tokens. Required.         |
+| `API_BREAKER_MINUTES`        | API-Football cooldown after limit or token errors. Default 15.                     |
+| `API_BREAKER_ACCESS_MINUTES` | Cooldown after a rejected key or access error, for both providers. Default 60.     |
+| `TRUST_PROXY_HOPS`           | Number of proxies in front of Express. Default 2 in production, 0 otherwise.       |
+| `DEBUG_IP_ENDPOINT`          | `true` temporarily enables `/api/_ip` to check the proxy setting. Default `false`. |
+| `GOOGLE_CLIENT_ID`           | Google OAuth client ID. Empty switches Google sign-in off.                         |
 
 ### Client variables (`client/.env.local`)
 
-| Variable | Description |
-|---|---|
+| Variable                | Description                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------- |
 | `VITE_GOOGLE_CLIENT_ID` | The same Google client ID as the server. It is public. Empty hides the Google button. |
 
 ### Checks

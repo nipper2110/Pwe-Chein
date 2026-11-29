@@ -83,7 +83,7 @@ export default function MatchCard({ match, showDate = false, resultForTeamId, sh
               {match.goals.home ?? 0} - {match.goals.away ?? 0}
             </span>
           )}
-          {live && <LiveBadge minute={status.elapsed} />}
+          {live && <LiveBadge status={status.short} minute={status.elapsed} />}
           {!live && !isNotStarted(match) && (
             <span className="text-[10px] uppercase text-slate-400">
               {isFinished(match) ? t('timeline.FT') : labels.status(status)}

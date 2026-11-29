@@ -140,6 +140,13 @@ These are legal-style texts written by an AI. Please have a native speaker read 
 
 `home.seasonNote`, `team.seasonNote` and `season.label` are only shown when `DATA_PROVIDER=apifootball`.
 
+### Half-time badge and data credit (new)
+
+| Key | Notes |
+|---|---|
+| `live.halfTime` | The badge at half-time: `HT` / `ပွဲနားချိန်` / `พักครึ่ง`. Note that the match status text (`status.HT`) and the timeline label (`timeline.HT`) use a different Burmese word, `ဝက်ချိန်`. You may want to make them the same. |
+| `footer.data` | "Data:" before the provider's name in the footer. The name itself is not translated. |
+
 ### Both languages
 
 - `season.label` (ရာသီ / ฤดูกาล) and the season note: "free API plan limit" is translated literally.

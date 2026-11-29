@@ -48,7 +48,8 @@
   },
   "live": {
     "now": "Live now",
-    "badge": "Live"
+    "badge": "Live",
+    "halfTime": "HT"
   },
   "date": {
     "yesterday": "Yesterday",
@@ -300,7 +301,8 @@
     "nav": "Site information",
     "privacy": "Privacy",
     "terms": "Terms",
-    "copyright": "© 2026 Pwechein"
+    "copyright": "© 2026 Pwechein",
+    "data": "Data:"
   },
   "legal": {
     "lastUpdated": "Last updated: November 29, 2026",

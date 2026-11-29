@@ -38,7 +38,7 @@ export default function MatchHeader({ match }: { match: MatchDetail }) {
               {match.goals.home ?? 0} - {match.goals.away ?? 0}
             </span>
           )}
-          {live && <LiveBadge minute={status.elapsed} />}
+          {live && <LiveBadge status={status.short} minute={status.elapsed} />}
           {!live && (
             <span className="text-xs uppercase text-slate-400">{isFinished(match) ? t('match.fullTime') : labels.status(status)}</span>
           )}

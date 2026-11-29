@@ -48,7 +48,8 @@
   },
   "live": {
     "now": "กำลังแข่งขัน",
-    "badge": "สด"
+    "badge": "สด",
+    "halfTime": "พักครึ่ง"
   },
   "date": {
     "yesterday": "เมื่อวาน",
@@ -297,7 +298,8 @@
     "nav": "ข้อมูลเว็บไซต์",
     "privacy": "ความเป็นส่วนตัว",
     "terms": "ข้อกำหนด",
-    "copyright": "© 2026 Pwechein"
+    "copyright": "© 2026 Pwechein",
+    "data": "ข้อมูล:"
   },
   "legal": {
     "lastUpdated": "อัปเดตล่าสุด: 29 พฤศจิกายน 2026",

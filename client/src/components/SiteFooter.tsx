@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useProvider } from '../hooks/useProvider'
 
-/** Small footer shown on every page: legal links and the copyright line. */
+/** Small footer shown on every page: legal links, the copyright line and the data credit. */
 export default function SiteFooter() {
   const { t } = useTranslation()
+  const provider = useProvider().data?.provider
   const link = 'underline-offset-2 hover:text-slate-200 hover:underline'
   return (
     <footer className="mt-8 border-t border-slate-800 pt-4 text-xs text-slate-400">
@@ -13,6 +15,13 @@ export default function SiteFooter() {
         <Link to="/terms" className={link}>{t('footer.terms')}</Link>
         <span className="ms-auto">{t('footer.copyright')}</span>
       </nav>
+      {/* Shown once the server has told us which data source is active, so we never credit the wrong one. */}
+      {provider?.url && (
+        <p className="mt-2">
+          {t('footer.data')}{' '}
+          <a href={provider.url} className={`underline ${link}`}>{provider.name}</a>
+        </p>
+      )}
     </footer>
   )
 }

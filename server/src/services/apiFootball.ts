@@ -320,6 +320,7 @@ const LEAGUE_ORDER = [39, 140, 135, 78, 61, 2];
 export const apiFootballProvider: FootballProvider = {
   id: "apifootball",
   name: "API-Football",
+  url: "https://www.api-football.com",
   leagues: LEAGUE_ORDER.map((id) => ({
     id,
     name: SUPPORTED_LEAGUES[id] as string,
