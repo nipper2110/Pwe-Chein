@@ -27,6 +27,10 @@ export type ErrorCode =
   | "RATE_LIMITED"
   | "UPSTREAM_ERROR"
   | "API_UNAVAILABLE"
+  | "INVALID_PREDICTION"
+  | "MATCH_NOT_OPEN"
+  | "PREDICTION_LOCKED"
+  | "PREDICTION_TOO_EARLY"
   | "SERVER_ERROR";
 
 /** Sends `{ error, code, ...extra }`. `extra` carries values the message needs, e.g. { max: 20 }. */

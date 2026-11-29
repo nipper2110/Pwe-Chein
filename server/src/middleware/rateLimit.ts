@@ -8,7 +8,7 @@ const MINUTE = 60 * 1000;
 
 interface LimiterOptions {
   /** Which limiter fired. The browser picks its translated message by this name. */
-  scope: "api" | "quota" | "strict" | "loginAccount" | "loginIp" | "register";
+  scope: "api" | "quota" | "strict" | "loginAccount" | "loginIp" | "register" | "prediction";
   windowMs: number;
   limit: number;
   /** Shown to the user, followed by how long to wait. */
@@ -106,4 +106,15 @@ export const registerLimiter = limiter({
   windowMs: 60 * MINUTE,
   limit: 5,
   message: "Too many accounts created from this connection.",
+});
+
+/**
+ * Saving predictions: counted per logged-in USER (so it must run after requireAuth), not per IP address.
+ */
+export const predictionLimiter = limiter({
+  scope: "prediction",
+  windowMs: 15 * MINUTE,
+  limit: 60,
+  message: "You are saving predictions too fast.",
+  key: (req) => `user:${req.userId}`,
 });

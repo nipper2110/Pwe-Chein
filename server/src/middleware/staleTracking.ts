@@ -15,6 +15,16 @@ export function markStale(): void {
 }
 
 /**
+ * Runs work in its own box and says whether it used stale data. The surrounding request is not marked
+ * (used by the prediction game: old data used behind the scenes does not make the page's answer "stale").
+ */
+export async function captureStale<T>(work: () => Promise<T>): Promise<{ value: T; stale: boolean }> {
+  const store = { stale: false };
+  const value = await box.run(store, work);
+  return { value, stale: store.stale };
+}
+
+/**
  * Express middleware: when the answer used stale data, the response gets the header `X-Data-Stale: true`
  * (the body keeps its normal shape) and is marked `no-store` so nobody keeps it.
  */

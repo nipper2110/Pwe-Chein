@@ -2,7 +2,7 @@
  * Pure functions that translate football-data.org v4 answers into OUR shapes (footballTypes.ts).
  * Docs: https://docs.football-data.org/general/v4/
  */
-import type { Fixture, MatchDetail, StandingRow, TeamInfo, TopScorer } from "./footballTypes.js";
+import type { FinalScore, Fixture, MatchDetail, StandingRow, TeamInfo, TopScorer } from "./footballTypes.js";
 
 /** The 12 competitions of the free tier, in the order we show them. `id` and `code` are football-data.org's. */
 export const COMPETITIONS = [
@@ -133,6 +133,38 @@ export function matchGoals(score: FdScore | null | undefined): { home: number | 
   return { home: minus(fullTime.home, shootout.home), away: minus(fullTime.away, shootout.away) };
 }
 
+const complete = (p: { home: number | null; away: number | null }, includesExtraTime: boolean): FinalScore | null =>
+  p.home !== null && p.away !== null && p.home >= 0 && p.away >= 0 ? { home: p.home, away: p.away, includesExtraTime } : null;
+
+/**
+ * The score a prediction is judged on. Shootout kicks never count.
+ *  1. Decided in 90 minutes: the full-time score.
+ *  2. Extra time: the 90-minute score (`regularTime`, or the after-extra-time score minus the `extraTime` goals).
+ *  3. If the provider gives neither: the score including extra time.
+ * null = not finished, or no score we can trust (e.g. a shootout where the kicks cannot be taken out).
+ */
+export function finalScore(status: string, score: FdScore | null | undefined): FinalScore | null {
+  if (status !== "FINISHED") return null;
+  const duration = score?.duration;
+  if (duration !== "EXTRA_TIME" && duration !== "PENALTY_SHOOTOUT") return complete(pair(score?.fullTime), false);
+
+  const regular = complete(pair(score?.regularTime), false);
+  if (regular) return regular;
+
+  // The score at the end of extra time, without any shootout kicks.
+  let afterExtraTime = pair(score?.fullTime);
+  if (duration === "PENALTY_SHOOTOUT") {
+    const shootout = complete(pair(score?.penalties), false);
+    if (!shootout) return null; // `fullTime` includes the kicks and we cannot remove them
+    afterExtraTime = { home: minus(afterExtraTime.home, shootout.home), away: minus(afterExtraTime.away, shootout.away) };
+  }
+  const after = complete(afterExtraTime, true);
+  if (!after) return null;
+  const extra = complete(pair(score?.extraTime), false); // the goals scored during extra time only
+  if (!extra) return after;
+  return complete({ home: after.home - extra.home, away: after.away - extra.away }, false) ?? after;
+}
+
 /** Their status -> our short code (the codes the client already understands and translates). */
 export function mapStatus(match: Pick<FdMatch, "status" | "score" | "minute">): Fixture["fixture"]["status"] {
   const finished = (): [string, string] => {
@@ -189,6 +221,7 @@ export function mapFixture(m: FdMatch): Fixture | null {
     },
     teams: { home: mapTeam(m.homeTeam), away: mapTeam(m.awayTeam) },
     goals: matchGoals(m.score),
+    finalScore: finalScore(m.status, m.score),
   };
 }
 

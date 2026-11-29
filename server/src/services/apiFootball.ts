@@ -6,7 +6,7 @@ import { breaker } from "./circuitBreaker.js";
 import type {
   Fixture, MatchDetail, StandingRow, TeamInfo, TeamPage, TeamSummary, TopScorer,
 } from "./footballTypes.js";
-import type { FootballProvider } from "./provider.js";
+import type { FootballProvider, MatchBlock } from "./provider.js";
 
 /** The API-Football adapter. The ONLY file that talks to API-Football. Used when DATA_PROVIDER=apifootball. */
 
@@ -315,6 +315,39 @@ export async function getTeam(teamId: number): Promise<TeamPage | null> {
   };
 }
 
+// ---------- match blocks for the prediction game ----------
+
+type RawFixture = Fixture & { score?: { fulltime?: { home: number | null; away: number | null } } };
+
+/**
+ * The score a prediction is judged on. API-Football's `score.fulltime` is the 90-minute score and `goals`
+ * includes extra time but never shootout kicks.
+ */
+export function withFinalScore<T extends RawFixture>(match: T): T {
+  const status = match.fixture.status.short;
+  if (!FINISHED_STATUSES.has(status)) return { ...match, finalScore: null };
+  const ninety = match.score?.fulltime;
+  if (ninety && ninety.home !== null && ninety.away !== null) {
+    return { ...match, finalScore: { home: ninety.home, away: ninety.away, includesExtraTime: false } };
+  }
+  const { home, away } = match.goals;
+  return { ...match, finalScore: home === null || away === null ? null : { home, away, includesExtraTime: status !== "FT" } };
+}
+
+/** One UTC day per block: this API lists matches one date at a time. */
+function blockFor(kickoff: Date): MatchBlock {
+  const date = kickoff.toISOString().slice(0, 10);
+  return { key: date, load: async () => (await getFixturesByDate(date, "UTC")).map(withFinalScore) };
+}
+
+const upcomingBlocks = (now: Date = new Date()): MatchBlock[] =>
+  Array.from({ length: 8 }, (_, i) => blockFor(new Date(now.getTime() + i * 24 * 60 * 60 * 1000)));
+
+async function findMatch(matchId: number): Promise<Fixture | null> {
+  const match = await getMatch(matchId);
+  return match ? withFinalScore(match) : null;
+}
+
 const LEAGUE_ORDER = [39, 140, 135, 78, 61, 2];
 
 export const apiFootballProvider: FootballProvider = {
@@ -335,6 +368,9 @@ export const apiFootballProvider: FootballProvider = {
   getMatch,
   getTeam,
   getTeamInfo,
+  upcomingBlocks,
+  blockFor,
+  findMatch,
   getStatus: getApiStatus,
   breakerSnapshot: () => breaker.snapshot(),
 };

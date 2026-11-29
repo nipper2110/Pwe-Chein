@@ -8,7 +8,7 @@ import {
   type FdMatch, type FdScorers, type FdStandings, type FdTeamDetail,
 } from "./footballDataMap.js";
 import type { Fixture, MatchDetail, StandingRow, TeamInfo, TeamPage, TopScorer } from "./footballTypes.js";
-import type { FootballProvider } from "./provider.js";
+import type { FootballProvider, MatchBlock } from "./provider.js";
 import { RateLimiter } from "./rateLimiter.js";
 
 /** The football-data.org (v4, free tier) adapter. The ONLY file that talks to football-data.org. */
@@ -159,6 +159,35 @@ async function getLiveFixtures(): Promise<Fixture[]> {
   return all.filter((f) => LIVE.has(f.fixture.status.short));
 }
 
+// ---------- match blocks for the prediction game ----------
+
+const utcDay = (date: Date): string => date.toISOString().slice(0, 10);
+
+function block(window: { from: string; to: string }): MatchBlock {
+  return { key: `${window.from}:${window.to}`, load: () => loadWindow(window) };
+}
+
+/** The week after the "near" window. Together they hold every match of the next 7 days. */
+const laterWindow = (today: string) => ({ from: addDays(today, 4), to: addDays(today, 11) });
+
+function upcomingBlocks(now: Date = new Date()): MatchBlock[] {
+  const today = utcDay(now);
+  return [block(matchWindow(today, now)), block(laterWindow(today))];
+}
+
+/** The block holding a kick-off. Recent dates reuse the week the home page already caches. */
+export function blockFor(kickoff: Date, now: Date = new Date()): MatchBlock {
+  const day = utcDay(kickoff);
+  const today = utcDay(now);
+  for (const window of [matchWindow(today, now), laterWindow(today)]) {
+    if (day >= window.from && day < window.to) return block(window);
+  }
+  // Older dates use fixed 7-day blocks, so every match of the same week shares one cached request.
+  const first = Math.floor(kickoff.getTime() / DAY_MS / 7) * 7;
+  const from = utcDay(new Date(first * DAY_MS));
+  return block({ from, to: addDays(from, 7) });
+}
+
 // ---------- standings & top scorers ----------
 
 async function getStandings(leagueId: number): Promise<StandingRow[][]> {
@@ -243,6 +272,9 @@ export const footballDataProvider: FootballProvider = {
   getMatch,
   getTeam,
   getTeamInfo,
+  upcomingBlocks,
+  blockFor,
+  findMatch: getMatch,
   // Their API has no free "status" call, so this reports our own counter and sends nothing.
   getStatus: async () => ({ plan: "free", requestsPerMinute: REQUESTS_PER_MINUTE, requestsAvailableNow: limiter.available() }),
   breakerSnapshot: () => breaker.snapshot(),

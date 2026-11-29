@@ -6,6 +6,12 @@ import type { Fixture, MatchDetail, StandingRow, TeamInfo, TeamPage, TopScorer }
 
 export type ProviderId = "footballdata" | "apifootball";
 
+/** A group of matches that costs at most one provider request, and is cached. */
+export interface MatchBlock {
+  key: string;
+  load(): Promise<Fixture[]>;
+}
+
 /** What every football data source must offer. The rest of the app only knows this interface. */
 export interface FootballProvider {
   id: ProviderId;
@@ -28,6 +34,13 @@ export interface FootballProvider {
   getMatch(matchId: number): Promise<MatchDetail | null>;
   getTeam(teamId: number): Promise<TeamPage | null>;
   getTeamInfo(teamId: number): Promise<TeamInfo | null>;
+
+  /** The blocks that together contain every match of the next 7 days (to check a prediction's kick-off). */
+  upcomingBlocks(now?: Date): MatchBlock[];
+  /** The block that contains matches kicking off at this time (to score predictions in batches). */
+  blockFor(kickoff: Date, now?: Date): MatchBlock;
+  /** One match by id: only for a match that moved out of its block, because it costs a request of its own. */
+  findMatch(matchId: number): Promise<Fixture | null>;
 
   /** For GET /api/status. Must not use up quota. */
   getStatus(): Promise<Record<string, unknown>>;

@@ -15,6 +15,15 @@ export interface Fixture {
     away: { id: number; name: string; logo: string };
   };
   goals: { home: number | null; away: number | null };
+  /** The score the prediction game uses. Only set for finished matches where it can be worked out. */
+  finalScore?: FinalScore | null;
+}
+
+export interface FinalScore {
+  home: number;
+  away: number;
+  /** false = the score after 90 minutes. true = the 90-minute score was not available, so extra time is included. */
+  includesExtraTime: boolean;
 }
 
 export interface StandingRow {
