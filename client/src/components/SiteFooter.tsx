@@ -6,7 +6,7 @@ import { useProvider } from '../hooks/useProvider'
 export default function SiteFooter() {
   const { t } = useTranslation()
   const provider = useProvider().data?.provider
-  const link = 'underline-offset-2 hover:text-slate-200 hover:underline'
+  const link = 'inline-block py-1 underline-offset-2 hover:text-slate-200 hover:underline' // at least 24px tall to tap
   return (
     <footer className="mt-8 border-t border-slate-800 pt-4 text-xs text-slate-400">
       <nav aria-label={t('footer.nav')} className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -17,7 +17,7 @@ export default function SiteFooter() {
       </nav>
       {/* Shown once the server has told us which data source is active, so we never credit the wrong one. */}
       {provider?.url && (
-        <p className="mt-2">
+        <p className="mt-1">
           {t('footer.data')}{' '}
           <a href={provider.url} className={`underline ${link}`}>{provider.name}</a>
         </p>

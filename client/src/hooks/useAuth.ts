@@ -43,7 +43,8 @@ export function useLogout() {
     mutationFn: logoutUser,
     onSuccess: () => {
       queryClient.setQueryData(ME_KEY, null)
-      queryClient.removeQueries({ queryKey: ['favorites'] }) // private data: forget it on logout
+      // Private data: forget it on logout. (The leaderboard marks which row is "you".)
+      for (const key of ['favorites', 'predictions', 'nickname', 'leaderboard']) queryClient.removeQueries({ queryKey: [key] })
     },
   })
 }

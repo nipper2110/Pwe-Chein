@@ -1,8 +1,9 @@
-import { LogOut, Moon, Star, Sun } from 'lucide-react'
+import { ListChecks, LogOut, Medal, Moon, Star, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import Avatar from '../components/Avatar'
 import LanguagePicker from '../components/LanguagePicker'
+import NicknameForm from '../components/NicknameForm'
 import PageLayout from '../components/PageLayout'
 import TableSkeleton from '../components/TableSkeleton'
 import { useLogout, useUser } from '../hooks/useAuth'
@@ -52,6 +53,8 @@ export default function Account() {
         </div>
       )}
 
+      {user.data && <NicknameForm />}
+
       {!user.isPending && <LanguagePicker />}
 
       {!user.isPending && (
@@ -64,6 +67,20 @@ export default function Account() {
               </Link>
             </li>
           )}
+          {user.data && (
+            <li>
+              <Link to="/predictions" className={ROW}>
+                <ListChecks size={18} aria-hidden="true" />
+                {t('predictions.mine')}
+              </Link>
+            </li>
+          )}
+          <li>
+            <Link to="/leaderboard" className={ROW}>
+              <Medal size={18} aria-hidden="true" />
+              {t('leaderboard.title')}
+            </Link>
+          </li>
           <li>
             <button type="button" onClick={toggle} className={ROW}>
               <ThemeIcon size={18} aria-hidden="true" />

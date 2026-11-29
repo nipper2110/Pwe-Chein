@@ -5,6 +5,7 @@ import { useLabels } from '../hooks/useLabels'
 import type { Fixture, Team } from '../types/fixture'
 import { isFinished, isLive, isNotStarted } from '../utils/fixtureStatus'
 import { resultFor } from '../utils/results'
+import CardPrediction from './CardPrediction'
 import LeagueLogo from './LeagueLogo'
 import LiveBadge from './LiveBadge'
 
@@ -18,9 +19,10 @@ interface TeamNameProps {
 function TeamName({ team, align, role }: TeamNameProps) {
   const nameClass = role === 'own' ? 'text-slate-400' : role === 'opponent' ? 'font-bold text-white' : ''
   return (
-    <div className={`flex flex-1 items-center gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
+    // min-w-0 lets a long name shrink and wrap (up to two lines) instead of pushing the row past the card.
+    <div className={`flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2 ${align === 'right' ? 'flex-row-reverse text-right' : ''}`}>
       <img src={team.logo} alt="" loading="lazy" className="h-6 w-6 shrink-0 object-contain" />
-      <span className={`truncate text-sm ${nameClass}`}>{team.name}</span>
+      <span className={`line-clamp-2 min-w-0 text-sm leading-snug [overflow-wrap:anywhere] ${nameClass}`}>{team.name}</span>
     </div>
   )
 }
@@ -55,45 +57,44 @@ export default function MatchCard({ match, showDate = false, resultForTeamId, sh
   const style = result ? RESULT_STYLE[result] : null
 
   return (
-    <Link
-      to={`/match/${match.fixture.id}`}
-      className={`block border-t border-slate-800 px-4 py-3 transition first:border-t-0 hover:bg-slate-800/60 ${
-        style ? `border-l-4 ${style.border}` : ''
-      }`}
-    >
-      {showCompetition && (
-        <p className="mb-2 flex items-center gap-1.5 text-[11px] text-slate-400">
-          <LeagueLogo src={match.league.logo} size="sm" />
-          {match.league.name}
-        </p>
-      )}
-      <div className="flex items-center gap-3">
-        <TeamName team={match.teams.home} align="left" role={roleOf(match.teams.home.id, resultForTeamId)} />
+    // The prediction row sits NEXT TO the link, not inside it: inputs and buttons are not allowed inside a link.
+    <div className={`border-t border-slate-800 first:border-t-0 ${style ? `border-l-4 ${style.border}` : ''}`}>
+      <Link to={`/match/${match.fixture.id}`} className="block px-3 py-3 transition hover:bg-slate-800/60 sm:px-4">
+        {showCompetition && (
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] text-slate-400">
+            <LeagueLogo src={match.league.logo} size="sm" />
+            {match.league.name}
+          </p>
+        )}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <TeamName team={match.teams.home} align="left" role={roleOf(match.teams.home.id, resultForTeamId)} />
 
-        <div className={`flex shrink-0 flex-col items-center gap-1 ${showDate ? 'w-24' : 'w-20'}`}>
-          {showDate && (
-            <span className="whitespace-nowrap text-[10px] text-slate-400">
-              {format.date(match.fixture.date, { day: 'numeric', month: 'short', year: 'numeric' })}
-            </span>
-          )}
-          {isNotStarted(match) ? (
-            <span className="font-mono text-sm text-slate-300">{format.time(match.fixture.date)}</span>
-          ) : (
-            <span className={`font-mono text-lg font-bold ${live ? 'text-live-text' : ''}`}>
-              {match.goals.home ?? 0} - {match.goals.away ?? 0}
-            </span>
-          )}
-          {live && <LiveBadge status={status.short} minute={status.elapsed} />}
-          {!live && !isNotStarted(match) && (
-            <span className="text-[10px] uppercase text-slate-400">
-              {isFinished(match) ? t('timeline.FT') : labels.status(status)}
-            </span>
-          )}
-          {style && <span className="sr-only">{t(style.label)}</span>}
+          <div className={`flex shrink-0 flex-col items-center gap-1 ${showDate ? 'w-20 sm:w-24' : 'w-16 sm:w-20'}`}>
+            {showDate && (
+              <span className="whitespace-nowrap text-[10px] text-slate-400">
+                {format.date(match.fixture.date, { day: 'numeric', month: 'short', year: 'numeric' })}
+              </span>
+            )}
+            {isNotStarted(match) ? (
+              <span className="font-mono text-sm text-slate-300">{format.time(match.fixture.date)}</span>
+            ) : (
+              <span className={`font-mono text-lg font-bold ${live ? 'text-live-text' : ''}`}>
+                {match.goals.home ?? 0} - {match.goals.away ?? 0}
+              </span>
+            )}
+            {live && <LiveBadge status={status.short} minute={status.elapsed} />}
+            {!live && !isNotStarted(match) && (
+              <span className="text-[10px] uppercase text-slate-400">
+                {isFinished(match) ? t('timeline.FT') : labels.status(status)}
+              </span>
+            )}
+            {style && <span className="sr-only">{t(style.label)}</span>}
+          </div>
+
+          <TeamName team={match.teams.away} align="right" role={roleOf(match.teams.away.id, resultForTeamId)} />
         </div>
-
-        <TeamName team={match.teams.away} align="right" role={roleOf(match.teams.away.id, resultForTeamId)} />
-      </div>
-    </Link>
+      </Link>
+      <CardPrediction match={match} />
+    </div>
   )
 }

@@ -8,9 +8,11 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Account from './pages/Account'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
+import Leaderboard from './pages/Leaderboard'
 import League from './pages/League'
 import Login from './pages/Login'
 import Match from './pages/Match'
+import Predictions from './pages/Predictions'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 import Register from './pages/Register'
@@ -57,6 +59,7 @@ function App() {
         <Route path="/league" element={<LeagueRedirect />} />
         <Route path="/league/:id" element={<League />} />
         <Route path="/match/:id" element={<Match />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/team/:id" element={<Team />} />
         <Route path="/account" element={<Account />} />
         <Route path="/login" element={<Login />} />
@@ -66,6 +69,7 @@ function App() {
         {/* Everything inside needs a login */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/predictions" element={<Predictions />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

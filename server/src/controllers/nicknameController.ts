@@ -4,8 +4,9 @@ import { checkNickname } from "../services/nickname/rules.js";
 import { changeNickname, ensureNickname, type NicknameState } from "../services/nickname/store.js";
 import { sendError } from "../utils/httpError.js";
 
-// 100 is only a size guard; the real length rule is in checkNickname (it counts characters properly).
-const bodySchema = z.object({ nickname: z.string().max(100) }).strict();
+// 300 is only a size guard; the real length rule is in checkNickname (it counts characters properly, after removing
+// invisible ones).
+const bodySchema = z.object({ nickname: z.string().max(300) }).strict();
 
 const toJson = (state: NicknameState) => ({ nickname: state.nickname, canChangeAt: state.canChangeAt?.toISOString() ?? null });
 

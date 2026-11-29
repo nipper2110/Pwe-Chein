@@ -1,4 +1,4 @@
-import { ChevronDown, LogOut, Moon, Star, Sun } from 'lucide-react'
+import { ChevronDown, ListChecks, LogOut, Moon, Star, Sun, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { User } from '../api/auth'
@@ -56,6 +56,14 @@ export default function UserMenu({ user }: { user: User }) {
             <Link to="/dashboard" role="menuitem" tabIndex={-1} onClick={() => close(false)} className={ITEM}>
               <Star size={16} aria-hidden="true" />
               {t('nav.myTeams')}
+            </Link>
+            <Link to="/predictions" role="menuitem" tabIndex={-1} onClick={() => close(false)} className={ITEM}>
+              <ListChecks size={16} aria-hidden="true" />
+              {t('predictions.mine')}
+            </Link>
+            <Link to="/account" role="menuitem" tabIndex={-1} onClick={() => close(false)} className={ITEM}>
+              <UserRound size={16} aria-hidden="true" />
+              {t('nav.account')}
             </Link>
             {/* On desktop the theme button lives in the header; on mobile it is only here. */}
             <button

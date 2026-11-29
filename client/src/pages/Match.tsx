@@ -4,6 +4,7 @@ import ErrorState from '../components/ErrorState'
 import EventsTimeline from '../components/EventsTimeline'
 import LineupsView from '../components/LineupsView'
 import MatchHeader from '../components/MatchHeader'
+import PagePrediction from '../components/PagePrediction'
 import MatchTabs from '../components/MatchTabs'
 import { MATCH_TABS, type MatchTab } from '../utils/matchTabs'
 import PageLayout from '../components/PageLayout'
@@ -67,6 +68,7 @@ function MatchView({ matchId }: { matchId: number }) {
       {match.isSuccess && (
         <>
           <MatchHeader match={match.data} />
+          <PagePrediction match={match.data} />
           {tab && (
             <>
               <MatchTabs tabs={tabs} active={tab} onChange={setTab} />

@@ -13,7 +13,9 @@
     "account": "Account",
     "main": "Main",
     "mobile": "Mobile",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "ranking": "Ranking",
+    "myTeamsTab": "My teams"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -278,14 +280,23 @@
       "loginIp": "Too many failed logins.",
       "register": "Too many accounts created from this connection.",
       "retry_one": "Try again in {{count}} minute.",
-      "retry_other": "Try again in {{count}} minutes."
+      "retry_other": "Try again in {{count}} minutes.",
+      "prediction": "You are saving predictions too fast.",
+      "nickname": "Too many nickname changes."
     },
     "USE_GOOGLE_SIGN_IN": "This account was created with Google. Use the Google button below to sign in.",
     "INVALID_GOOGLE_TOKEN": "Google sign-in failed. Please try again.",
     "GOOGLE_EMAIL_UNVERIFIED": "Google hasn't verified this email address, so we can't use it. Verify it with Google and try again, or sign up with email and password.",
     "GOOGLE_ACCOUNT_CONFLICT": "This email is already linked to a different Google account.",
     "GOOGLE_NOT_CONFIGURED": "Google sign-in isn't available right now.",
-    "API_UNAVAILABLE": "Match data is temporarily unavailable. Please check back later."
+    "API_UNAVAILABLE": "Match data is temporarily unavailable. Please check back later.",
+    "INVALID_PREDICTION": "Enter whole numbers from 0 to 20.",
+    "MATCH_NOT_OPEN": "This match is not open for predictions.",
+    "PREDICTION_LOCKED": "Predictions are locked for this match.",
+    "PREDICTION_TOO_EARLY": "Predictions open 7 days before kick-off.",
+    "INVALID_NICKNAME": "This nickname cannot be used.",
+    "NICKNAME_TAKEN": "Someone already uses this nickname.",
+    "NICKNAME_COOLDOWN": "You can change your nickname once every 7 days."
   },
   "validation": {
     "invalid_email": "Enter a valid email",
@@ -295,7 +306,11 @@
     "password_too_long": "Password is too long",
     "password_required": "Password is required",
     "email_taken": "Already registered",
-    "invalid_language": "That language is not supported"
+    "invalid_language": "That language is not supported",
+    "nickname_length": "Use 3 to 30 characters.",
+    "nickname_characters": "Use English, Burmese or Thai letters, numbers, spaces, _ and -. Start with a letter or number.",
+    "nickname_reserved": "This nickname is reserved.",
+    "nickname_taken": "Someone already uses this nickname."
   },
   "footer": {
     "nav": "Site information",
@@ -370,5 +385,70 @@
       "title": "Changes and stopping",
       "body": "We may change, suspend or stop the service at any time. We may also update these terms; the date above shows the latest update. The Privacy Policy explains how your data is handled."
     }
+  },
+  "predictions": {
+    "title": "Your prediction",
+    "mine": "My predictions",
+    "predict": "Predict",
+    "change": "Change",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "yours": "Your prediction:",
+    "result": "Result:",
+    "goalsFor": "Goals for {{team}}",
+    "lockHint": "You can change it until kick-off.",
+    "tooEarly": "Predictions open 7 days before kick-off.",
+    "loginToPredict": "Log in to predict",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "waiting": "Waiting for result",
+    "notCounted": "Not counted",
+    "extraTimeNote": "The 90-minute score was not available for this match, so the result used here includes extra time.",
+    "empty": "You have no predictions yet. Open an upcoming match and press Predict.",
+    "pages": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "void": {
+      "cancelled": "The match was cancelled.",
+      "awarded": "The result was awarded, not decided by play.",
+      "postponed": "The match was postponed or suspended for too long.",
+      "no_score": "No usable final score was available.",
+      "unavailable": "The match is no longer available from the data source.",
+      "late": "It was saved at or after the real kick-off time."
+    }
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "metaDescription": "The top players of the free Pwechein score prediction game.",
+    "period": "Period",
+    "allTime": "All time",
+    "thisMonth": "This month",
+    "monthNote": "{{month}}. A month follows UTC time and each match's kick-off.",
+    "caption": "Players ranked by points",
+    "player": "Player",
+    "exact": "Exact",
+    "points": "Points",
+    "you": "You",
+    "empty": "No results yet. Players appear after their first prediction is scored.",
+    "notRanked": "You will appear here after your first prediction is scored.",
+    "rules": {
+      "title": "How points work",
+      "exact": "Exact score: 3 points",
+      "difference": "Correct result and goal difference: 2 points",
+      "result": "Correct result only: 1 point",
+      "wrong": "Wrong result: 0 points",
+      "score": "The score after 90 minutes counts. If that is not available for a match with extra time, the score including extra time is used. Penalty shootouts never count. Points can appear some time after a match.",
+      "ties": "If points are equal, more exact scores rank higher, then whoever reached the total first."
+    }
+  },
+  "nickname": {
+    "title": "Public nickname",
+    "label": "Nickname",
+    "hint": "Shown to everyone on the leaderboard. 3–30 characters: English, Burmese or Thai letters, numbers, spaces, _ and -. After you change it, you must wait 7 days to change it again.",
+    "save": "Save nickname",
+    "saved": "Nickname saved.",
+    "waitUntil": "You can change it again after {{date}}."
   }
 }

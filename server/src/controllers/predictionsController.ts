@@ -13,6 +13,7 @@ const PAGE_SIZE = 20;
 const goals = z.number().int().min(0).max(20);
 const bodySchema = z.object({ home: goals, away: goals }).strict(); // nothing else is accepted from the client
 const paramsSchema = z.object({ matchId: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER) });
+const openSchema = z.object({ matchId: z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional() });
 const querySchema = z.object({ page: z.coerce.number().int().min(1).max(1000).default(1) });
 
 /** What the browser gets. No user id. */
@@ -63,11 +64,29 @@ export async function putPrediction(req: Request, res: Response, next: NextFunct
   }
 }
 
-/** GET /api/predictions/open - the waiting predictions, so match cards can show them (one request for all). */
+/** Match cards show predictions this far back (with points), so recent results need no extra request. */
+const CARD_HISTORY_MS = 8 * 24 * 60 * 60 * 1000;
+
+/**
+ * GET /api/predictions/open[?matchId=1] - what match cards need, in one request: all waiting predictions and the
+ * recent finished ones. `matchId` adds that one match, however old (for its match page).
+ */
 export async function openPredictions(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const query = openSchema.safeParse(req.query);
+  if (!query.success) return sendError(res, 400, "INVALID_MATCH_ID", "Invalid match id");
+  const { matchId } = query.data;
+
   try {
-    const rows = await Prediction.find({ userId: req.userId, provider: provider.id, status: "pending" })
-      .sort({ kickoff: 1 })
+    const rows = await Prediction.find({
+      userId: req.userId,
+      provider: provider.id, // match ids only mean something for the provider they came from
+      $or: [
+        { status: "pending" },
+        { kickoff: { $gte: new Date(Date.now() - CARD_HISTORY_MS) } },
+        ...(matchId ? [{ matchId }] : []),
+      ],
+    })
+      .sort({ kickoff: -1 })
       .limit(500)
       .lean<IPrediction[]>();
     res.json({ predictions: rows.map(toJson) });
