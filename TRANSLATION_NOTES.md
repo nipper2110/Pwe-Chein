@@ -107,7 +107,7 @@ These are legal-style texts written by an AI. Please have a native speaker read 
 |---|---|
 | `privacy.title` / `terms.title` (ကိုယ်ရေးကိုယ်တာ မူဝါဒ / ဝန်ဆောင်မှု စည်းမျဉ်းများ) | Standard-sounding names, but there may be a more common Burmese wording. |
 | Whole Burmese pages | I used the friendly spoken style (`...ပါတယ်`) to keep them simple. A legal page may need the written style (`...ပါသည်`). English words kept on purpose: hash, cookie, local storage, httpOnly, script, spam, scraping, API. |
-| `legal.lastUpdated` | The Burmese date is written `2026 နိုဝင်ဘာ 24` (same order as the rest of the site). The date is fixed text in the three JSON files: change it there when the policy changes. |
+| `legal.lastUpdated` | The Burmese date is written `2026 နိုဝင်ဘာ 29` (same order as the rest of the site). The date is fixed text in the three JSON files: change it there when the policy changes. |
 | `privacy.collect.email` | Explains "password hash" in one short phrase. Check it is understandable. |
 | `terms.about.body` | `"ရှိတဲ့အတိုင်း"` for "as is" (no warranty). |
 | Thai pages | Neutral written style, no polite particles. `ตามสภาพ` for "as is". |

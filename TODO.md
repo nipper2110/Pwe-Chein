@@ -102,7 +102,6 @@ an unverified Google email is refused for both linking and creating accounts (on
 
 - [ ] Check football-data.org's terms (attribution, allowed use of crests). The docs pages did not state an attribution rule.
 - [ ] With a real key, check: the standings `form` order (hidden until known), whether top scorers are included in the free tier, and the score after a penalty shootout.
-- [ ] The privacy policy changed (data provider and logo loading): decide whether to move its "Last updated" date.
 - [ ] Add a recovery email and turn on 2-Step Verification for pwechein@gmail.com
 - [ ] Add pwechein@gmail.com as an Owner in Google Cloud and set it as the OAuth "User support email"
 

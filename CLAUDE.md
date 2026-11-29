@@ -8,7 +8,7 @@
 
 ## Project overview
 
-A full-stack football website showing live scores, fixtures, standings, match details and top scorers, using API-Football. Logged-in users can follow favorite teams and get a personal dashboard.
+A full-stack football website showing live scores, fixtures, standings, match details and top scorers. Data comes from football-data.org (default) or API-Football (optional). Logged-in users can follow favorite teams and get a personal dashboard.
 
 ## Tech stack
 
@@ -32,28 +32,55 @@ pwechein/
 └── server/src/
     ├── routes/
     ├── controllers/
-    ├── services/     # apiFootball.ts (only place that calls API-Football)
+    ├── services/     # provider.ts (interface), footballData.ts and apiFootball.ts (one per data
+    │                 # provider), cache.ts, rateLimiter.ts, circuitBreaker.ts
     ├── models/       # Mongoose models (User, CacheEntry)
     ├── middleware/   # auth, error handler
     └── index.ts
 ```
 
-## API-Football rules (VERY IMPORTANT)
+## Football data providers (VERY IMPORTANT)
 
-- Base URL: `https://v3.football.api-sports.io`, header `x-apisports-key`.
+`DATA_PROVIDER` in `server/.env` picks the data source: `footballdata` (**default**, football-data.org v4) or `apifootball` (**optional**, API-Football). Restart the server after changing it.
+
+### Rules for both providers
+
+- API keys live ONLY in `server/.env`. Never send them to the client, never log them, never commit `.env`.
+- The frontend NEVER calls a data provider's API directly. It only calls our Express backend. (Logo images do load from the provider's image server.)
+- The app only uses the `FootballProvider` interface in `server/src/services/provider.ts`. Each adapter maps its provider's data into the shared shapes in `footballTypes.ts`. Only `footballData.ts` calls football-data.org, and only `apiFootball.ts` calls API-Football.
+- Every call goes through the MongoDB cache (`cache.ts`, `CacheEntry` model) and a circuit breaker. Keep the stale-data fallback (expired entries are kept 7 more days) and request de-duplication.
+- Use **lazy caching** (fetch only when a user requests data and the cache is expired). Do not use cron jobs that run all day, because the free Render server sleeps and it wastes requests.
+- Log every real API call with the endpoint name so I can count usage. `/api/status` must not use up quota.
+- If a provider cannot deliver something, hide that part of the UI cleanly (`features` in the provider, sent to the client by `/api/health`).
+- League and team IDs differ between providers. Followed teams and cache entries are separated by provider.
+- Never call a real provider API in tests. Mock it.
+
+### football-data.org (default)
+
+- Base URL: `https://api.football-data.org/v4`, header `X-Auth-Token`. Key: `FOOTBALL_DATA_KEY`.
+- **Free tier = 10 requests per minute.** All calls go through the rate limiter. Share requests where possible (one week of matches serves yesterday, today, tomorrow and live, for every time zone).
+- Always the current season (no `SEASON` setting).
+- Free tier: 12 competitions (ids): Premier League 2021, La Liga 2014, Serie A 2019, Bundesliga 2002, Ligue 1 2015, Champions League 2001, Eredivisie 2003, Primeira Liga 2017, Championship 2016, Brasileirão 2013, World Cup 2000, European Championship 2018.
+- Scores are delayed. No match events, lineups, substitutions, cards or statistics. The adapter shows no team season summary, standings form guide or zone colours. Top scorers are shown only if the API returns them.
+- 403 and 404 mean "not available" for that item (not an outage). 429 and a rejected key open the circuit breaker.
+- Cache time (TTL):
+  - Teams: 24 hours
+  - Standings, top scorers: 6 hours
+  - Match lists: 60 seconds while a match is live, 2 minutes if kick-off has passed but the data still says "not started", otherwise up to 1 hour (never past the next kick-off); 6 hours if all in the future; 7 days if all finished
+  - Match page: 7 days once finished, 60 seconds while live, up to 1 hour before kick-off
+  - A team's matches: up to 1 hour
+
+### API-Football (optional)
+
+- Base URL: `https://v3.football.api-sports.io`, header `x-apisports-key`. Key: `API_FOOTBALL_KEY`.
 - **Free plan = only 100 requests per day.** Never waste requests.
-- The API key lives ONLY in `server/.env` as `API_FOOTBALL_KEY`. Never send it to the client, never log it, never commit `.env`.
-- The frontend NEVER calls API-Football directly. It only calls our Express backend.
-- All API-Football calls go through `server/src/services/apiFootball.ts`, which checks a MongoDB cache first (`CacheEntry` model with key, data, expiresAt).
+- The free plan only allows certain seasons. Put the season in `.env` as `SEASON` and check `/status` / errors in the response. API-Football returns errors inside `response.errors`, even with HTTP 200 — always check it.
 - Cache time (TTL):
   - Leagues, teams, players: 24 hours
   - Standings, top scorers: 6 hours
-  - Fixtures (not live): 1 hour
+  - Fixtures: past day 7 days, future day 6 hours, today 1 hour (5 minutes while a match is live)
   - Live matches: 60 seconds, and only while matches are actually live
   - Finished match details (lineups, events, statistics): 7 days (they never change)
-- Use **lazy caching** (fetch only when a user requests data and the cache is expired). Do not use cron jobs that run all day, because the free Render server sleeps and it wastes requests.
-- Log every real API call with the endpoint name so I can count usage. Add a `/api/status` route that returns remaining daily requests (the `/status` endpoint does not use quota).
-- The free plan may only allow certain seasons. Put the season in `.env` as `SEASON` and check `/status` / errors in the response. API-Football returns errors inside `response.errors`, even with HTTP 200 — always check it.
 - Supported leagues (ids): Premier League 39, La Liga 140, Serie A 135, Bundesliga 78, Ligue 1 61, Champions League 2.
 
 ## Design: "Stadium Night" dark theme
