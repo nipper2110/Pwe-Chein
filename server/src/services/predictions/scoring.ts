@@ -7,6 +7,7 @@ import { captureStale } from "../../middleware/staleTracking.js";
 import { Prediction } from "../../models/Prediction.js";
 import type { Fixture } from "../footballTypes.js";
 import { provider } from "../provider.js";
+import { invalidateLeaderboard } from "./leaderboard.js";
 import { SCORE_AFTER_MS, decide, pointsFor, retryDelayMs, type Decision } from "./rules.js";
 
 /** At most one scoring run per this time. */
@@ -36,6 +37,13 @@ export function settlePredictions(now: Date = new Date()): Promise<void> {
       running = null;
     });
   return running;
+}
+
+/** Waits a short while for scoring, then lets the page answer with what there is (scoring carries on). */
+export async function settleWithin(waitMs = 4_000): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  await Promise.race([settlePredictions(), new Promise<void>((done) => (timer = setTimeout(done, waitMs)))]);
+  clearTimeout(timer);
 }
 
 /** For tests: forget when the last run happened. */
@@ -92,7 +100,9 @@ async function run(now: Date): Promise<void> {
         continue;
       }
     }
-    await apply(item, decide(match, item.kickoff, now, stale), now);
+    const decision = decide(match, item.kickoff, now, stale);
+    await apply(item, decision, now);
+    if (decision.type !== "wait") invalidateLeaderboard();
   }
 }
 

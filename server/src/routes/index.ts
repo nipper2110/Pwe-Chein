@@ -3,21 +3,23 @@ import { login, logout, me, register, setLanguage } from "../controllers/authCon
 import { googleLogin } from "../controllers/googleAuthController.js";
 import { followTeam, listFavorites, unfollowTeam } from "../controllers/favoritesController.js";
 import { myPredictions, openPredictions, putPrediction } from "../controllers/predictionsController.js";
+import { getLeaderboard } from "../controllers/leaderboardController.js";
+import { getNickname, putNickname } from "../controllers/nicknameController.js";
 import { fixturesByDate, liveFixtures } from "../controllers/fixturesController.js";
 import { standings, topScorers } from "../controllers/leaguesController.js";
 import { matchById } from "../controllers/matchesController.js";
 import { teamById } from "../controllers/teamsController.js";
 import { config } from "../config.js";
 import { health, status, whoami } from "../controllers/statusController.js";
-import { requireAuth } from "../middleware/auth.js";
+import { optionalAuth, requireAuth } from "../middleware/auth.js";
 import { trackStale } from "../middleware/staleTracking.js";
 import { noStore } from "../middleware/noStore.js";
-import { loginAccountLimiter, loginEmailLimiter, loginIpLimiter, predictionLimiter, quotaLimiter, registerLimiter, strictLimiter } from "../middleware/rateLimit.js";
+import { loginAccountLimiter, loginEmailLimiter, loginIpLimiter, nicknameLimiter, predictionLimiter, quotaLimiter, registerLimiter, strictLimiter } from "../middleware/rateLimit.js";
 
 const router = Router();
 
 router.use(trackStale); // marks answers built from saved (expired) data with X-Data-Stale
-router.use(["/auth", "/favorites", "/predictions"], noStore); // per-user answers: never cached by Vercel or the browser
+router.use(["/auth", "/favorites", "/predictions", "/leaderboard"], noStore); // per-user answers: never cached by Vercel or the browser
 
 router.get("/health", health);
 router.get("/status", status);
@@ -35,6 +37,9 @@ router.post("/auth/google", loginIpLimiter, loginAccountLimiter, googleLogin);
 router.post("/auth/logout", logout);
 router.get("/auth/me", requireAuth, me);
 router.put("/auth/language", requireAuth, setLanguage);
+router.get("/auth/nickname", requireAuth, getNickname);
+router.put("/auth/nickname", requireAuth, nicknameLimiter, putNickname);
+router.get("/leaderboard", optionalAuth, getLeaderboard);
 router.get("/favorites", requireAuth, listFavorites);
 // Following an unknown team looks it up in API-Football, so it is limited like the team page.
 router.put("/favorites/:teamId", requireAuth, strictLimiter, followTeam);

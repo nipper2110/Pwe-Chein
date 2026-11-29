@@ -2,14 +2,13 @@ import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { Prediction, type IPrediction } from "../models/Prediction.js";
 import { User } from "../models/User.js";
+import { ensureNickname } from "../services/nickname/store.js";
 import { savePrediction } from "../services/predictions/save.js";
-import { settlePredictions } from "../services/predictions/scoring.js";
+import { settleWithin } from "../services/predictions/scoring.js";
 import { provider } from "../services/provider.js";
 import { sendError } from "../utils/httpError.js";
 
 const PAGE_SIZE = 20;
-/** History waits this long for scoring, then answers with what it has (scoring carries on). */
-const SCORING_WAIT_MS = 4_000;
 
 const goals = z.number().int().min(0).max(20);
 const bodySchema = z.object({ home: goals, away: goals }).strict(); // nothing else is accepted from the client
@@ -57,6 +56,7 @@ export async function putPrediction(req: Request, res: Response, next: NextFunct
       const [status, code, message] = REFUSALS[result.reason];
       return sendError(res, status, code, message);
     }
+    await ensureNickname(req.userId as string); // players get their public name with their first prediction
     res.json({ prediction: toJson(result.prediction) });
   } catch (err) {
     next(err);
@@ -83,9 +83,7 @@ export async function myPredictions(req: Request, res: Response, next: NextFunct
   const { page } = query.data;
 
   try {
-    let timer: NodeJS.Timeout | undefined;
-    await Promise.race([settlePredictions(), new Promise<void>((done) => (timer = setTimeout(done, SCORING_WAIT_MS)))]);
-    clearTimeout(timer);
+    await settleWithin();
 
     const mine = { userId: req.userId };
     const [rows, total] = await Promise.all([

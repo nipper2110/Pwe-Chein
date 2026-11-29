@@ -21,6 +21,12 @@ export interface IUser {
   favorites: IFavoriteTeam[];
   /** The language the user picked. Missing for accounts made before translations existed. */
   language?: Language;
+  /** The public name on the leaderboard (never the real name or email). Created the first time it is needed. */
+  nickname?: string;
+  /** The nickname lower-cased without spaces, _ and -: what must be unique. */
+  nicknameKey?: string;
+  /** When the user last chose a nickname. Missing while they still have the generated one. */
+  nicknameChangedAt?: Date;
   createdAt: Date;
 }
 
@@ -38,6 +44,10 @@ const userSchema = new Schema<IUser>({
   googleId: { type: String, unique: true, sparse: true },
   favorites: { type: [favoriteSchema], default: [] },
   language: { type: String, enum: LANGUAGES },
+  nickname: { type: String },
+  // unique + sparse: no two people share a name, but many accounts may have none yet.
+  nicknameKey: { type: String, unique: true, sparse: true },
+  nicknameChangedAt: { type: Date },
   createdAt: { type: Date, default: Date.now },
 });
 

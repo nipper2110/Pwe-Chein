@@ -8,7 +8,7 @@ const MINUTE = 60 * 1000;
 
 interface LimiterOptions {
   /** Which limiter fired. The browser picks its translated message by this name. */
-  scope: "api" | "quota" | "strict" | "loginAccount" | "loginIp" | "register" | "prediction";
+  scope: "api" | "quota" | "strict" | "loginAccount" | "loginIp" | "register" | "prediction" | "nickname";
   windowMs: number;
   limit: number;
   /** Shown to the user, followed by how long to wait. */
@@ -116,5 +116,14 @@ export const predictionLimiter = limiter({
   windowMs: 15 * MINUTE,
   limit: 60,
   message: "You are saving predictions too fast.",
+  key: (req) => `user:${req.userId}`,
+});
+
+/** Nickname changes, per logged-in user. Stops someone from trying many names to find out which are taken. */
+export const nicknameLimiter = limiter({
+  scope: "nickname",
+  windowMs: 15 * MINUTE,
+  limit: 10,
+  message: "Too many nickname changes.",
   key: (req) => `user:${req.userId}`,
 });
