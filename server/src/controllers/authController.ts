@@ -3,6 +3,8 @@ import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { COOKIE_NAME, cookieOptions, setAuthCookie } from "../middleware/auth.js";
 import { User, type IUser } from "../models/User.js";
+import { deleteAccountNow } from "../services/account/deletion.js";
+import { gateLogin } from "../services/account/loginGate.js";
 import { sendError } from "../utils/httpError.js";
 import { LANGUAGES } from "../utils/languages.js";
 
@@ -28,11 +30,13 @@ const languageSchema = z.object({ language: z.enum(LANGUAGES, { message: "invali
 // (otherwise attackers could find out which emails are registered by timing the response).
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", BCRYPT_COST);
 
-export const publicUser = (u: { _id: unknown } & Pick<IUser, "name" | "email" | "language">) => ({
+export const publicUser = (u: { _id: unknown } & Pick<IUser, "name" | "email" | "language" | "passwordHash" | "googleId">) => ({
   id: String(u._id),
   name: u.name,
   email: u.email,
   language: u.language ?? null,
+  /** How this person signs in (used to ask for the right confirmation before deleting the account). */
+  signIn: { password: Boolean(u.passwordHash), google: Boolean(u.googleId) },
 });
 
 function sendValidationError(res: Response, error: z.ZodError): void {
@@ -54,8 +58,25 @@ export async function register(req: Request, res: Response, next: NextFunction):
 
   try {
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
-    const user = await User.create({ name, email, passwordHash, ...(language ? { language } : {}) });
-    setAuthCookie(res, String(user._id));
+    const create = () => User.create({ name, email, passwordHash, ...(language ? { language } : {}) });
+    let user;
+    try {
+      user = await create();
+    } catch (err) {
+      if (!isDuplicateKeyError(err)) throw err;
+      // The email is in use. A pending deletion keeps it blocked; an overdue one is finished now and frees it.
+      const existing = await User.findOne({ email }, { purgeAt: 1 }).lean();
+      if (existing?.purgeAt && existing.purgeAt.getTime() > Date.now()) {
+        sendError(res, 409, "ACCOUNT_PENDING_DELETION", "This account is waiting to be deleted. Log in to restore it", {
+          fields: { email: "email_pending_deletion" },
+        });
+        return;
+      }
+      if (!existing?.purgeAt) throw err;
+      await deleteAccountNow(existing._id);
+      user = await create();
+    }
+    setAuthCookie(res, user);
     res.status(201).json({ user: publicUser(user) });
   } catch (err) {
     if (isDuplicateKeyError(err)) {
@@ -72,7 +93,12 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
   const { email, password } = parsed.data;
 
   try {
-    const user = await User.findOne({ email });
+    let user = await User.findOne({ email });
+    // An account past its recovery period no longer exists, even if the database has not removed it yet.
+    if (user?.purgeAt && user.purgeAt.getTime() <= Date.now()) {
+      await deleteAccountNow(user._id);
+      user = null;
+    }
     // Still hash-compare when there is nothing to compare with, so every answer takes the same time.
     const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
     if (user && !user.passwordHash) {
@@ -86,7 +112,9 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
       sendError(res, 401, "INVALID_CREDENTIALS", "Invalid email or password");
       return;
     }
-    setAuthCookie(res, String(user._id));
+    // Correct password, but deletion was requested: offer to restore instead of logging in.
+    if ((await gateLogin(res, user)) !== "active") return;
+    setAuthCookie(res, user);
     res.json({ user: publicUser(user) });
   } catch (err) {
     next(err);

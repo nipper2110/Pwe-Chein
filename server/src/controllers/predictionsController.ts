@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { Prediction, type IPrediction } from "../models/Prediction.js";
-import { User } from "../models/User.js";
+import { alignWithOwner } from "../services/account/deletion.js";
 import { ensureNickname } from "../services/nickname/store.js";
 import { savePrediction } from "../services/predictions/save.js";
 import { settleWithin } from "../services/predictions/scoring.js";
@@ -50,14 +50,13 @@ export async function putPrediction(req: Request, res: Response, next: NextFunct
   if (!body.success) return sendError(res, 400, "INVALID_PREDICTION", "Scores must be whole numbers from 0 to 20");
 
   try {
-    // A login cookie stays valid for a week, so check the account still exists.
-    if (!(await User.exists({ _id: req.userId }))) return sendError(res, 401, "NOT_LOGGED_IN", "Not logged in");
     const result = await savePrediction(req.userId as string, params.data.matchId, body.data);
     if (!result.ok) {
       const [status, code, message] = REFUSALS[result.reason];
       return sendError(res, status, code, message);
     }
     await ensureNickname(req.userId as string); // players get their public name with their first prediction
+    await alignWithOwner(req.userId as string); // in case the account was deleted while this request ran
     res.json({ prediction: toJson(result.prediction) });
   } catch (err) {
     next(err);

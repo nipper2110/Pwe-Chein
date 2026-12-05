@@ -6,6 +6,7 @@ import { connectDb } from "./db.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { apiLimiter } from "./middleware/rateLimit.js";
 import routes from "./routes/index.js";
+import { maybeSweep, missingTtlIndexes } from "./services/account/deletion.js";
 import { provider } from "./services/provider.js";
 
 const app = express();
@@ -38,6 +39,13 @@ connectDb()
   .then(() => {
     app.listen(config.PORT, () => {
       console.log(`Server running on http://localhost:${config.PORT}`);
+    });
+    // Account deletion must not fail silently: check the indexes that do it, then clean up anything overdue.
+    void missingTtlIndexes().then((missing) => {
+      if (missing.length > 0) {
+        console.error(`[deletion] WARNING: the automatic-deletion (TTL) index is MISSING on: ${missing.join(", ")}. Accounts are only deleted while this server runs.`);
+      }
+      return maybeSweep();
     });
   })
   .catch((err: unknown) => {

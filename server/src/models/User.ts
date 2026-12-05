@@ -27,6 +27,12 @@ export interface IUser {
   nicknameKey?: string;
   /** When the user last chose a nickname. Missing while they still have the generated one. */
   nicknameChangedAt?: Date;
+  /** When the owner asked for the account to be deleted. Set together with `purgeAt`. */
+  deletionRequestedAt?: Date;
+  /** When the account is permanently deleted: MongoDB does it by itself (TTL index below). */
+  purgeAt?: Date;
+  /** Written into every login token; raising it ends all sessions. */
+  sessionVersion: number;
   createdAt: Date;
 }
 
@@ -48,7 +54,13 @@ const userSchema = new Schema<IUser>({
   // unique + sparse: no two people share a name, but many accounts may have none yet.
   nicknameKey: { type: String, unique: true, sparse: true },
   nicknameChangedAt: { type: Date },
+  deletionRequestedAt: { type: Date },
+  purgeAt: { type: Date },
+  sessionVersion: { type: Number, default: 0 },
   createdAt: { type: Date, default: Date.now },
 });
+
+// TTL index: MongoDB removes the document once `purgeAt` has passed. Documents without the field are never touched.
+userSchema.index({ purgeAt: 1 }, { expireAfterSeconds: 0 });
 
 export const User = model<IUser>("User", userSchema);

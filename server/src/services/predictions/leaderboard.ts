@@ -54,8 +54,8 @@ function rank(period: Period, now: Date): Promise<Standing[]> {
         reached: { $max: { $cond: [{ $gt: ["$points", 0] }, { kickoff: "$kickoff", submittedAt: "$submittedAt" }, null] } },
       },
     },
-    // Leave out accounts that have been deleted.
-    { $lookup: { from: User.collection.name, localField: "_id", foreignField: "_id", pipeline: [{ $project: { _id: 1 } }], as: "user" } },
+    // Leave out accounts that have been deleted or are waiting to be.
+    { $lookup: { from: User.collection.name, localField: "_id", foreignField: "_id", pipeline: [{ $match: { deletionRequestedAt: null } }, { $project: { _id: 1 } }], as: "user" } },
     { $match: { "user.0": { $exists: true } } },
     { $sort: { points: -1, exact: -1, "reached.kickoff": 1, "reached.submittedAt": 1, _id: 1 } },
     { $project: { points: 1, exact: 1 } },

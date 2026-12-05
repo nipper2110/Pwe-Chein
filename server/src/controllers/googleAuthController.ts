@@ -3,6 +3,8 @@ import { z } from "zod";
 import { setAuthCookie } from "../middleware/auth.js";
 import { User } from "../models/User.js";
 import { type GoogleProfile, verifyGoogleIdToken } from "../services/googleAuth.js";
+import { deleteAccountNow } from "../services/account/deletion.js";
+import { gateLogin } from "../services/account/loginGate.js";
 import { sendError } from "../utils/httpError.js";
 import { LANGUAGES } from "../utils/languages.js";
 import { config } from "../config.js";
@@ -57,6 +59,13 @@ export function createGoogleLogin(verify: Verifier, isEnabled: () => boolean): R
         // 1. Already known by Google id
         let user = await User.findOne({ googleId: profile.googleId });
         let created = false;
+        let linkOnRestore: string | undefined;
+
+        // Past its recovery period: it no longer exists.
+        if (user?.purgeAt && user.purgeAt.getTime() <= Date.now()) {
+          await deleteAccountNow(user._id);
+          user = null;
+        }
 
         if (!user) {
           if (!profile.emailVerified) {
@@ -65,13 +74,22 @@ export function createGoogleLogin(verify: Verifier, isEnabled: () => boolean): R
           }
           // 2. Same email already registered (with a password, or an older Google link)
           user = await User.findOne({ email: profile.email });
+          if (user?.purgeAt && user.purgeAt.getTime() <= Date.now()) {
+            await deleteAccountNow(user._id);
+            user = null;
+          }
           if (user) {
             if (user.googleId && user.googleId !== profile.googleId) {
               sendError(res, 409, "GOOGLE_ACCOUNT_CONFLICT", "This email is already linked to a different Google account");
               return;
             }
-            user.googleId = profile.googleId; // link. The password (if any) keeps working
-            await user.save();
+            if (user.deletionRequestedAt) {
+              // Nothing is changed on a pending account. If they restore it, Google is linked then.
+              if (!user.googleId) linkOnRestore = profile.googleId;
+            } else {
+              user.googleId = profile.googleId; // link. The password (if any) keeps working
+              await user.save();
+            }
           } else {
             // 3. Brand new account
             try {
@@ -89,10 +107,14 @@ export function createGoogleLogin(verify: Verifier, isEnabled: () => boolean): R
           }
         }
 
-        setAuthCookie(res, String(user._id));
+        const gate = await gateLogin(res, user, linkOnRestore);
+        if (gate === "pending") return;
+        if (gate === "gone") continue; // it expired this very moment: look again
+        setAuthCookie(res, user);
         res.status(created ? 201 : 200).json({ user: publicUser(user) });
         return;
       }
+      next(new Error("Google sign-in did not finish")); // never leave the request without an answer
     } catch (err) {
       next(err);
     }

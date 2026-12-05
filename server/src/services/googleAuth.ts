@@ -7,6 +7,8 @@ export interface GoogleProfile {
   email: string; // lower-case
   emailVerified: boolean; // did GOOGLE confirm the person owns this address?
   name: string | null;
+  /** When Google made this token (to check that a confirmation is fresh). */
+  issuedAt: Date;
 }
 
 let client: OAuth2Client | null = null;
@@ -31,5 +33,6 @@ export async function verifyGoogleIdToken(idToken: string): Promise<GoogleProfil
     email: payload.email.trim().toLowerCase(),
     emailVerified: payload.email_verified === true,
     name: payload.name?.trim() || null,
+    issuedAt: new Date((payload.iat ?? 0) * 1000), // no time in the token = treated as very old
   };
 }

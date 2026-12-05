@@ -8,24 +8,27 @@ const MINUTE = 60 * 1000;
 
 interface LimiterOptions {
   /** Which limiter fired. The browser picks its translated message by this name. */
-  scope: "api" | "quota" | "strict" | "loginAccount" | "loginIp" | "register" | "prediction" | "nickname";
+  scope: "api" | "quota" | "strict" | "loginAccount" | "loginIp" | "register" | "prediction" | "nickname" | "deleteAccount" | "restore";
   windowMs: number;
   limit: number;
   /** Shown to the user, followed by how long to wait. */
   message: string;
   /** Count only failed requests (status 400+), so normal successful use is never limited. */
   onlyFailures?: boolean;
+  /** With `onlyFailures`: count just this status instead of every error. */
+  onlyStatus?: number;
   /** Group requests by something other than the visitor's IP. */
   key?: (req: Request) => string;
 }
 
-function limiter({ scope, windowMs, limit, message, onlyFailures = false, key }: LimiterOptions) {
+function limiter({ scope, windowMs, limit, message, onlyFailures = false, onlyStatus, key }: LimiterOptions) {
   return rateLimit({
     windowMs,
     limit,
     standardHeaders: "draft-7", // sends RateLimit-* and Retry-After headers
     legacyHeaders: false,
     skipSuccessfulRequests: onlyFailures,
+    ...(onlyStatus ? { requestWasSuccessful: (_req: Request, res: { statusCode: number }) => res.statusCode !== onlyStatus } : {}),
     keyGenerator: key ?? ((req) => ipKeyGenerator(req.ip ?? "unknown")),
     handler: (_req, res) => {
       const seconds = Number(res.getHeader("Retry-After") ?? Math.ceil(windowMs / 1000));
@@ -126,4 +129,26 @@ export const nicknameLimiter = limiter({
   limit: 10,
   message: "Too many nickname changes.",
   key: (req) => `user:${req.userId}`,
+});
+
+/**
+ * Confirming account deletion, per user: only FAILED CONFIRMATIONS count (403: wrong password or Google account),
+ * not other errors. Stops password guessing through this route.
+ */
+export const deleteAccountLimiter = limiter({
+  scope: "deleteAccount",
+  windowMs: 15 * MINUTE,
+  limit: 5,
+  message: "Too many failed confirmations.",
+  onlyFailures: true,
+  onlyStatus: 403,
+  key: (req) => `user:${req.userId}`,
+});
+
+/** The restore screen, per visitor. */
+export const restoreLimiter = limiter({
+  scope: "restore",
+  windowMs: 15 * MINUTE,
+  limit: 30,
+  message: "Too many requests on the restore page.",
 });

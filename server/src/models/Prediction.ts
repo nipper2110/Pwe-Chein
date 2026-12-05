@@ -32,6 +32,8 @@ export interface IPrediction {
   scoredAt?: Date;
   /** Scoring does not look at this match again before this time. */
   nextCheckAt?: Date;
+  /** Copied from the owner while their account is pending deletion, so MongoDB deletes these rows too. */
+  purgeAt?: Date;
   /** How many checks in a row found a problem (used to wait longer each time). */
   checkCount: number;
 }
@@ -56,6 +58,7 @@ const predictionSchema = new Schema<IPrediction>({
   exact: { type: Boolean },
   scoredAt: { type: Date },
   nextCheckAt: { type: Date },
+  purgeAt: { type: Date },
   checkCount: { type: Number, default: 0 },
 });
 
@@ -64,5 +67,7 @@ predictionSchema.index({ userId: 1, provider: 1, matchId: 1 }, { unique: true })
 predictionSchema.index({ provider: 1, status: 1, kickoff: 1 }); // what is waiting to be scored
 predictionSchema.index({ userId: 1, kickoff: -1 }); // one user's history
 predictionSchema.index({ status: 1, kickoff: 1 }); // the leaderboard (all time and this month)
+
+predictionSchema.index({ purgeAt: 1 }, { expireAfterSeconds: 0 }); // TTL: see models/User.ts
 
 export const Prediction = model<IPrediction>("Prediction", predictionSchema);
