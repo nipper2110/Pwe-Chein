@@ -25,7 +25,12 @@ export default function Privacy() {
           paragraphs: [t('privacy.services.intro')],
           items: [t('privacy.services.google'), t('privacy.services.fonts'), t('privacy.services.api', { provider }), t('privacy.services.mongo'), t('privacy.services.hosting')],
         },
-        { title: t('privacy.deletion.title'), paragraphs: [t('privacy.deletion.body')] },
+        {
+          title: t('privacy.deletion.title'),
+          paragraphs: [t('privacy.deletion.how')],
+          items: [t('privacy.deletion.recoverable'), t('privacy.deletion.permanent')],
+        },
+        { title: t('privacy.erased.title'), paragraphs: [t('privacy.erased.what'), t('privacy.erased.copies'), t('privacy.erased.noLogin')] },
       ]}
     />
   )

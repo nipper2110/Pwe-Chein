@@ -112,17 +112,43 @@ an unverified Google email is refused for both linking and creating accounts (on
 - [ ] A postponed match: does it keep the same id when it gets a new date?
 - [ ] How late do finished results arrive on the free tier?
 
-### Delete a user (when someone asks by email)
-The request must come from the account's own email address. In MongoDB Atlas, in this order:
-1. In `users`, find the account by `email` and copy its `_id`.
-2. In `predictions`, delete every document matching `{ "userId": { "$oid": "THAT_ID" } }`.
-3. Delete the `users` document (this removes the nickname and followed teams too).
-4. Reply to confirm. The leaderboard drops the player within a minute.
-
 ### Moderation
 - **Offensive nickname:** in `users`, remove `nickname`, `nicknameKey` and `nicknameChangedAt`. A random name is created next time it is needed. (This does not stop the person from choosing the same name again; delete the account if that happens.)
-- **Cheating:** delete the affected `predictions` documents, or the whole account as above.
+- **Cheating:** delete the affected `predictions` documents, or the whole account with the script under "Account deletion".
 - A change of points shows on the leaderboard within a minute.
+
+## Account deletion
+
+Users delete their own account on the Account page (30-day recovery, or permanently at once). Nothing needs doing by hand.
+
+### Email requests (someone who cannot log in) and abusive accounts
+The request must come from the account's own email address. Act without delay (the Privacy Policy promises at most 90 days).
+For someone who cannot log in, use `--now`: they could not use the 30-day recovery anyway. Use the recovery form only if they ask for it and can log in.
+In `server/`, with the production `MONGODB_URI` in `.env`. **Without `--yes` it only shows what it would do.**
+
+```bash
+npm run delete-account -- person@example.com --now           # dry run: permanent deletion
+npm run delete-account -- person@example.com --now --yes     # really delete permanently
+npm run delete-account -- person@example.com --yes           # schedule with 30-day recovery instead
+```
+
+Never delete documents by hand in Atlas: the script removes the user and their predictions together.
+Then reply to confirm, and delete the email thread when you no longer need it.
+
+### Before and after the first deploy
+- [ ] Deploy client and server together.
+- [ ] Render logs must NOT show `[deletion] WARNING` at startup. In Atlas, `users` and `predictions` must each have a TTL index on `purgeAt`.
+- [ ] With a throwaway account: delete with recovery, log in, restore; delete again and "permanently now"; sign up again with the same email.
+- [ ] With a Google test account: confirm deletion with the Google button (only tested with a fake script so far).
+- [ ] After 30 days (or by moving `purgeAt` of a test account into the past in Atlas): check the user AND their predictions are gone.
+
+### Keeping the 30/90-day promise (check from time to time)
+- [x] Atlas **Backups are OFF** (confirmed December 2026), so there are no backup copies. If you ever turn them on, keep them **under 60 days** and update the Privacy Policy.
+- [ ] Do not keep manual database exports that contain user data.
+- [ ] Check whether Atlas pauses an idle free cluster (automatic deletion would wait until it resumes). Check the cluster still runs if the site is unused for long.
+- [ ] Check how long Render and Vercel keep server logs.
+- [ ] Have a lawyer confirm the flow against Thailand's PDPA, including whether a default 30-day wait counts as deletion "without delay".
+- [ ] Any NEW collection with personal data must be added to `server/src/services/account/deletion.ts`.
 
 ## Later
 
@@ -138,5 +164,6 @@ The request must come from the account's own email address. In MongoDB Atlas, in
 - [ ] Some team logos (for example Juventus) are white/outlined and look faint on the light theme.
 - [ ] The dashboard and match cards could use a "last updated" hint, since cached data can be up to an hour old.
 - [x] Desktop now has an "Account" link in the avatar menu.
-- [ ] Prediction game: no "delete my account" button yet (deletion is manual, see above).
-- [ ] The client bundle is over 500 kB (about 162 kB compressed). Loading the less used pages on demand would shrink it.
+- [x] Self-service account deletion with 30-day recovery.
+- [ ] There is no password reset: someone who forgets their password must email to delete their account.
+- [ ] The client bundle is over 500 kB (about 172 kB compressed). Loading the less used pages on demand would shrink it.

@@ -352,7 +352,7 @@
     "data": "Data:"
   },
   "legal": {
-    "lastUpdated": "Last updated: November 30, 2026",
+    "lastUpdated": "Last updated: December 5, 2026",
     "contactTitle": "Contact",
     "contactText": "Questions, or requests to delete your data, can be sent to:"
   },
@@ -367,7 +367,7 @@
       "google": "If you sign in with Google: your Google account ID, and the name and email address Google gives us. We do not store your Google profile picture, and we never see your Google password.",
       "teams": "The teams you follow (team ID, name and logo) and the language you chose for your account.",
       "theme": "Your theme choice (light or dark) is saved only in your own browser, not on our server.",
-      "ip": "To stop abuse, the server briefly keeps some details in its memory to count repeated requests: your IP address; for log-in attempts, the email address entered; and when you save predictions or change your nickname, your account ID. These counters are not saved in our database.",
+      "ip": "To stop abuse, the server briefly keeps some details in its memory to count repeated requests: your IP address; for log-in attempts, the email address entered; and when you save predictions, change your nickname or confirm account deletion, your account ID. These counters are not saved in our database.",
       "game": "If you play the prediction game: your public nickname and when you last changed it, and your predictions (the match, your score guess, when you saved it, the result used and your points)."
     },
     "use": {
@@ -376,9 +376,9 @@
     },
     "cookies": {
       "title": "Cookies and local storage",
-      "cookie": "We set one cookie, pwechein_token. It is an httpOnly cookie (scripts on the page cannot read it) that keeps you logged in for up to 7 days. It is removed when you log out. We use no tracking or advertising cookies.",
+      "cookie": "We set a cookie called pwechein_token. It is an httpOnly cookie (scripts on the page cannot read it) that keeps you logged in for up to 7 days. It is removed when you log out. If you log in to an account that is waiting to be deleted, we set pwechein_restore instead: an httpOnly cookie that only works for the restore screen and expires after 15 minutes. We use no tracking or advertising cookies.",
       "storage": "We also use your browser's local storage to remember your language (pwechein-lang) and your theme (pwechein-theme). This stays on your device.",
-      "google": "Google's sign-in script is loaded only on the log-in and sign-up pages. It is run by Google and may use its own cookies under Google's privacy policy."
+      "google": "Google's sign-in script is loaded on the log-in and sign-up pages, and on the account page if you confirm account deletion with Google. It is run by Google and may use its own cookies under Google's privacy policy."
     },
     "services": {
       "title": "Services we use",
@@ -390,14 +390,22 @@
       "hosting": "Vercel and Render: host the website and the server. They may keep normal server logs, such as IP addresses."
     },
     "deletion": {
-      "title": "Deleting your data",
-      "body": "You can ask us to delete your account and all the data linked to it, including your nickname and predictions, by emailing the address in the Contact section below. Send it from the email address of the account. We keep your data until you ask us to delete it."
+      "title": "Deleting your account",
+      "how": "We keep your data until you delete your account or ask us to. You can delete it yourself on the Account page, after confirming with your password or by signing in with Google again. You choose one of two ways:",
+      "recoverable": "Delete with 30-day recovery (the default): you are logged out on all devices at once, your account is hidden from the leaderboard and you cannot make new predictions. For 30 days we keep your data, with the dates of your request and of the final deletion, so that you can restore it by logging in. Predictions you had already made can still be scored in this time, but other people do not see them. Your email address and nickname stay reserved. After 30 days everything is permanently deleted automatically.",
+      "permanent": "Delete permanently now: after an extra confirmation, your account and data are deleted immediately. This cannot be undone. During the 30 days of recovery you can also choose this on the restore screen."
     },
     "public": {
       "title": "What others can see",
       "leaderboard": "The leaderboard is public, also to people who are not logged in. It lists the top 50 players with their rank, nickname, points and number of exact scores. You can appear once at least one of your predictions has been scored. If you are below the top 50, only you are shown your row.",
       "private": "The leaderboard never shows your real name or email address. Other people cannot see your individual predictions or your prediction history.",
       "nickname": "When you first use the game or open your account page, you get a random nickname that is not based on your name or email. You can change it. Do not put anything in it that you want to keep private."
+    },
+    "erased": {
+      "title": "What is deleted, and copies",
+      "what": "Permanent deletion removes your name, email address, password hash, Google account ID, followed teams, language setting, nickname, predictions and points. Your email address and nickname can then be used again.",
+      "copies": "We keep no backups of the database. Our hosting providers may keep server logs, for example with IP addresses, for a limited time. The temporary counters in the server's memory disappear within about an hour. Your language and theme choices also stay in your own browser until you clear them. Emails you have sent us stay in our mailbox.",
+      "noLogin": "If you cannot log in, for example because you forgot your password, email us from the email address of the account (see Contact below). We will delete it without delay, and no later than 90 days after we receive your request."
     }
   },
   "terms": {
@@ -418,7 +426,7 @@
     },
     "account": {
       "title": "Your account",
-      "body": "You are responsible for keeping your password safe and for what happens under your account. You can ask for your account to be deleted at any time (see Contact below)."
+      "body": "You are responsible for keeping your password safe and for what happens under your account. You can delete your account at any time on the Account page, either with a 30-day recovery period or permanently at once. The Privacy Policy explains both."
     },
     "changes": {
       "title": "Changes and stopping",

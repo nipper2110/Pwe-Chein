@@ -33,7 +33,8 @@ pwechein/
     ├── routes/
     ├── controllers/
     ├── services/     # provider.ts (interface), footballData.ts and apiFootball.ts (one per data
-    │                 # provider), cache.ts, rateLimiter.ts, circuitBreaker.ts, predictions/, nickname/
+    │                 # provider), cache.ts, rateLimiter.ts, circuitBreaker.ts, predictions/, nickname/, account/
+    ├── scripts/      # maintenance commands (delete-account)
     ├── models/       # Mongoose models (User, CacheEntry, Prediction)
     ├── middleware/   # auth, error handler
     └── index.ts
@@ -94,6 +95,17 @@ pwechein/
 - Leaderboard: all time and this UTC month (by kick-off), top 50 plus the viewer's own row. Public rows must never contain an email, real name or user id.
 - Nicknames: 3-30 code points, unique ignoring case, spaces, `_` and `-`; invisible characters are removed, control characters refused; one change per 7 days. The default is random.
 - If these rules change, update the Terms, the leaderboard rules text and the Privacy Policy in all three languages, plus "Last updated".
+
+## Account deletion (legal requirement: keep it working)
+
+- Two options: 30-day recovery (default) or permanent at once (extra confirmation). Both need the password or a fresh Google sign-in.
+- Everything about a person must be deleted by `server/src/services/account/deletion.ts`. Add any new collection or field with personal data there, and to the Privacy Policy.
+- Permanent deletion must not depend on the server being awake: `users` and `predictions` have TTL indexes on `purgeAt`. No cron jobs. Keep the startup index check and the sweep.
+- Scheduling and restoring change both collections in one transaction.
+- Every authenticated request checks the database (`sessionVersion`, pending state). A restore cookie is not a login.
+- Pending accounts: hidden from the leaderboard, no new predictions, email and nickname stay reserved.
+- Atlas backups are off. If they are ever enabled, keep them under 60 days.
+- If this behaviour changes, update the Privacy Policy and Terms in all three languages, plus "Last updated".
 
 ## Design: "Stadium Night" dark theme
 

@@ -163,6 +163,19 @@ All of `predictions.*`, `leaderboard.*`, `nickname.*`, the new `errors.*`, `erro
 
 "Last updated" is now November 30, 2026 in all three languages.
 
+### Account deletion (new): screens and legal text
+
+All of `account.delete.*`, `restore.*`, `deleted.*`, the new `errors.*`, `errors.rateLimited.deleteAccount` / `.restore`, `validation.email_pending_deletion` and the legal keys below are new and **not reviewed by a native speaker**.
+
+| Key | Notes |
+|---|---|
+| `account.delete.recoverable` / `.permanent` and their hints | The user decides something irreversible from these: the difference must be unmistakable. Burmese `30 ရက်အတွင်း ပြန်ယူနိုင်အောင် ဖျက်မယ်` / `ချက်ချင်း အပြီးဖျက်မယ်`. |
+| `account.delete.understandPermanent` | The extra confirmation for permanent deletion. |
+| `restore.keep` | "Keep deletion" (continue with it). Check it cannot be read as "keep my account". Burmese `ဖျက်ဖို့ ဆက်ထားမယ်`, Thai `ยืนยันการลบต่อไป`. |
+| `privacy.deletion.*`, `privacy.erased.*`, `privacy.cookies.cookie` / `.google`, `privacy.collect.ip`, `terms.account.body` | **Legal text.** Check the meaning against the English, above all "30 days", "no later than 90 days", "cannot be undone" and "no backups". |
+
+"Last updated" is now December 5, 2026 in all three languages.
+
 ### Both languages
 
 - `season.label` (ရာသီ / ฤดูกาล) and the season note: "free API plan limit" is translated literally.

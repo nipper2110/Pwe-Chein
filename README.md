@@ -16,6 +16,7 @@ A free football scores and fixtures site in English, Burmese and Thai.
 - **Follow teams** (up to 20) and see their matches from yesterday to tomorrow, including live ones, on a personal **dashboard**.
 - **Score predictions**: predict upcoming matches, see your history and points, and compete on an all-time and monthly leaderboard under a public nickname. Free, with no money or prizes.
 - **Accounts**: email and password, or Sign in with Google.
+- **Account deletion**: self-service, with a 30-day recovery period or permanently at once.
 - **Three languages**: English, Burmese and Thai. The choice is saved on the device and, when logged in, on the account.
 - **Dark and light mode** (dark by default), with a responsive layout and a bottom tab bar on phones.
 - **Accessibility and SEO**: skip link, keyboard-friendly menus, per-page titles and meta tags.
@@ -102,6 +103,13 @@ The Express API also limits requests per visitor, with extra limits on failed lo
 - **Privacy:** the public leaderboard shows the top 50 by nickname, never names or email addresses.
 
 The rules are in [`rules.ts`](server/src/services/predictions/rules.ts); players read them in the Terms of Service.
+
+## Account deletion
+
+- Users confirm with their password or a fresh Google sign-in, then choose 30-day recovery (default) or permanent deletion at once.
+- Requesting deletion ends every session, hides the account and keeps the email and nickname reserved. Logging in offers to restore.
+- MongoDB **TTL indexes** delete the user and their predictions after 30 days, even while the free server sleeps. A sweep at startup and hourly backs this up.
+- For email requests: `npm run delete-account -- <email> [--now] [--yes]` in `server/` (a dry run without `--yes`).
 
 ## Local setup
 
@@ -204,7 +212,8 @@ See [TODO.md](TODO.md) for the post-deploy checklist.
 │       ├── middleware/     auth, rate limits, errors, cache headers
 │       ├── models/         User, Prediction and CacheEntry
 │       ├── routes/         API routes
-│       ├── services/       providers, cache, limiter, circuit breaker, predictions/, nickname/, Google auth
+│       ├── services/       providers, cache, limiter, circuit breaker, predictions/, nickname/, account/, Google auth
+│       ├── scripts/        maintenance commands (delete-account)
 │       └── utils/          small helpers
 └── docs/                   README images
 ```
@@ -216,6 +225,7 @@ See [TODO.md](TODO.md) for the post-deploy checklist.
 - **Render free tier:** after a period of inactivity, the first request can take about 50 seconds (cold start).
 - **In-memory state:** rate-limit counters and circuit breaker state reset when the server restarts.
 - **Predictions:** points can appear late, because they are calculated when someone opens the game and the free data is delayed. Score corrections made afterwards are not applied. Predictions made with one data provider wait while another is active.
+- **No password reset:** someone who forgets their password has to email to delete the account.
 - **Accounts:** an account created with Google cannot use password login, because setting a password is not supported yet.
 - **Translations:** the Burmese and Thai text was written with AI help and still needs native-speaker review. See [TRANSLATION_NOTES.md](TRANSLATION_NOTES.md).
 
