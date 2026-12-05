@@ -241,7 +241,33 @@
     "formAria": "Last results, oldest to latest: {{list}}"
   },
   "account": {
-    "title": "Account"
+    "title": "Account",
+    "delete": {
+      "title": "Delete account",
+      "intro": "You can delete your account yourself, with 30 days to change your mind or permanently right away.",
+      "start": "Delete account…",
+      "what": "This deletes:",
+      "profile": "Your name, email address, password and Google link",
+      "teams": "The teams you follow",
+      "nickname": "Your public nickname and your place on the leaderboard",
+      "predictions": "All your predictions and points",
+      "how": "How do you want to delete it?",
+      "recoverable": "Delete with 30-day recovery",
+      "recoverableHint": "You are logged out everywhere and hidden at once. Log in within 30 days to restore everything. After that it is deleted for good. Until then your email and nickname stay reserved.",
+      "permanent": "Delete permanently now (cannot be undone)",
+      "permanentHint": "Everything is deleted immediately. It cannot be restored. Your email and nickname become free.",
+      "understand": "I understand what will be deleted.",
+      "understandPermanent": "I understand that permanent deletion cannot be undone.",
+      "password": "Confirm with your password",
+      "google": "Confirm by signing in with Google again.",
+      "orGoogle": "Or confirm by signing in with Google again.",
+      "tickFirst": "Tick the boxes above to show the Google button.",
+      "googleUnavailable": "Google sign-in is not available here, so you cannot confirm. Email {{email}} to ask for deletion.",
+      "confirm": "Delete my account",
+      "confirmPermanent": "Permanently delete now",
+      "deleting": "Deleting…",
+      "cancel": "Cancel"
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -282,7 +308,9 @@
       "retry_one": "Try again in {{count}} minute.",
       "retry_other": "Try again in {{count}} minutes.",
       "prediction": "You are saving predictions too fast.",
-      "nickname": "Too many nickname changes."
+      "nickname": "Too many nickname changes.",
+      "deleteAccount": "Too many failed confirmations.",
+      "restore": "Too many requests on the restore page."
     },
     "USE_GOOGLE_SIGN_IN": "This account was created with Google. Use the Google button below to sign in.",
     "INVALID_GOOGLE_TOKEN": "Google sign-in failed. Please try again.",
@@ -296,7 +324,10 @@
     "PREDICTION_TOO_EARLY": "Predictions open 7 days before kick-off.",
     "INVALID_NICKNAME": "This nickname cannot be used.",
     "NICKNAME_TAKEN": "Someone already uses this nickname.",
-    "NICKNAME_COOLDOWN": "You can change your nickname once every 7 days."
+    "NICKNAME_COOLDOWN": "You can change your nickname once every 7 days.",
+    "CONFIRMATION_FAILED": "That did not confirm it is you. Check your password, or choose the Google account of this site account.",
+    "ACCOUNT_PENDING_DELETION": "This account is waiting to be deleted. Log in to restore it.",
+    "RESTORE_EXPIRED": "Please log in again to restore your account."
   },
   "validation": {
     "invalid_email": "Enter a valid email",
@@ -310,7 +341,8 @@
     "nickname_length": "Use 3 to 30 characters.",
     "nickname_characters": "Use English, Burmese or Thai letters, numbers, spaces, _ and -. Start with a letter or number.",
     "nickname_reserved": "This nickname is reserved.",
-    "nickname_taken": "Someone already uses this nickname."
+    "nickname_taken": "Someone already uses this nickname.",
+    "email_pending_deletion": "An account with this email is waiting to be deleted. Log in to restore it."
   },
   "footer": {
     "nav": "Site information",
@@ -480,5 +512,24 @@
     "save": "Save nickname",
     "saved": "Nickname saved.",
     "waitUntil": "You can change it again after {{date}}."
+  },
+  "restore": {
+    "title": "Restore your account?",
+    "pending": "You asked for this account to be deleted on {{requested}}.",
+    "deadline": "It will be permanently deleted after {{date}}.",
+    "explain": "Restore it to get your profile, followed teams, nickname and predictions back.",
+    "restore": "Restore account",
+    "keep": "Keep deletion",
+    "expired": "This page has expired. Log in again to restore your account.",
+    "done": "Welcome back. Your account has been restored."
+  },
+  "deleted": {
+    "title": "Account scheduled for deletion",
+    "titleNow": "Account deleted",
+    "scheduled": "Your account is hidden and you are logged out. It will be permanently deleted after {{date}}.",
+    "restoreHint": "Changed your mind? Log in before then to restore it.",
+    "now": "Your account and its data have been permanently deleted.",
+    "generic": "If you asked to delete your account, you can log in within 30 days to restore it.",
+    "home": "Back to matches"
   }
 }

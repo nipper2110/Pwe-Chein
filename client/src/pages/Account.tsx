@@ -1,7 +1,8 @@
 import { ListChecks, LogOut, Medal, Moon, Star, Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Avatar from '../components/Avatar'
+import DeleteAccountSection from '../components/DeleteAccountSection'
 import LanguagePicker from '../components/LanguagePicker'
 import NicknameForm from '../components/NicknameForm'
 import PageLayout from '../components/PageLayout'
@@ -18,6 +19,7 @@ export default function Account() {
   const { t } = useTranslation()
   usePageMeta({ title: t('account.title'), noindex: true })
   const user = useUser()
+  const restored = (useLocation().state as { restored?: boolean } | null)?.restored
   const logout = useLogout()
   const { theme, toggle } = useTheme()
   const themeLabel = theme === 'dark' ? t('theme.toLight') : t('theme.toDark')
@@ -26,6 +28,7 @@ export default function Account() {
   return (
     <PageLayout>
       <h1 className="text-xl font-bold">{t('account.title')}</h1>
+      {restored && user.data && <p role="status" className="rounded-lg bg-surface px-3 py-2 text-sm text-pitch">{t('restore.done')}</p>}
 
       {user.isPending && <TableSkeleton rows={3} />}
 
@@ -97,6 +100,8 @@ export default function Account() {
           )}
         </ul>
       )}
+
+      {user.data && <DeleteAccountSection user={user.data} />}
     </PageLayout>
   )
 }

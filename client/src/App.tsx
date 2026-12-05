@@ -6,6 +6,7 @@ import LeagueRedirect from './components/LeagueRedirect'
 import LanguageSync from './components/LanguageSync'
 import ProtectedRoute from './components/ProtectedRoute'
 import Account from './pages/Account'
+import AccountDeleted from './pages/AccountDeleted'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
 import Leaderboard from './pages/Leaderboard'
@@ -16,6 +17,7 @@ import Predictions from './pages/Predictions'
 import Privacy from './pages/Privacy'
 import NotFound from './pages/NotFound'
 import Register from './pages/Register'
+import Restore from './pages/Restore'
 import Team from './pages/Team'
 import Terms from './pages/Terms'
 
@@ -62,6 +64,8 @@ function App() {
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/team/:id" element={<Team />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/restore" element={<Restore />} />
+        <Route path="/account-deleted" element={<AccountDeleted />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/privacy" element={<Privacy />} />
